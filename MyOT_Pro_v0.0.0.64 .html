@@ -1,0 +1,3781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyOT Pro v0.0.0.64</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #080c14;
+            --glass-bg: rgba(255, 255, 255, 0.01);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --nav-bg: rgba(8, 12, 20, 0.6);
+            --gradient-rgb: linear-gradient(270deg, #ff00ea, #7f00ff, #00f2fe, #4facfe, #38ef7d, #ffc107, #ff3b3b);
+            --specular: rgba(255, 255, 255, 0.7);
+            --edge-glow: rgba(100, 200, 255, 0.15);
+        }
+
+        /* ===== LIQUID GLASS CORE SYSTEM ===== */
+        /* Base liquid glass mixin via shared class */
+        .lg,
+        .glass-panel, .stat-box, .record-item, .shift-selector,
+        .modal-box, .bottom-nav, .upcoming-weeks-box,
+        input, select, .shift-label.active {
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Specular highlight - the bright white streak at top edge */
+        .lg::before,
+        .glass-panel::before, .stat-box::before, .record-item::before,
+        .shift-selector::before, .modal-box::before, .upcoming-weeks-box::before,
+        input::before, select::before, .shift-label.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 8%;
+            right: 8%;
+            height: 1.5px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.4) 15%,
+                rgba(255, 255, 255, 0.85) 40%,
+                rgba(255, 255, 255, 0.85) 60%,
+                rgba(255, 255, 255, 0.4) 85%,
+                transparent 100%);
+            border-radius: 50%;
+            filter: blur(0.5px);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Edge refraction glow - subtle colored rim light */
+        .lg::after,
+        .glass-panel::after, .stat-box::after, .record-item::after,
+        .shift-selector::after, .modal-box::after, .upcoming-weeks-box::after,
+        input::after, select::after, .shift-label.active::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.2px;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.25) 0%,
+                rgba(255, 255, 255, 0.05) 25%,
+                transparent 40%,
+                transparent 60%,
+                rgba(100, 200, 255, 0.08) 80%,
+                rgba(100, 200, 255, 0.15) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        /* ===== DARK MODE ===== */
+        body {
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(30, 60, 120, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(80, 20, 100, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(10, 30, 60, 0.5) 0%, transparent 60%),
+                linear-gradient(160deg, #0a0e1a 0%, #060912 40%, #080c14 70%, #050810 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            transition: 0.3s;
+        }
+
+        .glass-panel {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.06) 0%,
+                rgba(255, 255, 255, 0.02) 40%,
+                rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(40px) saturate(1.6);
+            -webkit-backdrop-filter: blur(40px) saturate(1.6);
+            border: 1.2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.12),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
+                0 12px 40px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        .stat-box {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.05) 0%,
+                rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            border: 1.2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.08),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .stat-box:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 255, 255, 0.04) 100%);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.15),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.15),
+                0 6px 20px rgba(0, 0, 0, 0.3);
+            transform: translateY(-1px);
+        }
+        .stat-box::before { left: 12%; right: 12%; height: 1px; opacity: 0.7; }
+        .stat-box::after { opacity: 0.5; }
+        .stat-box.full-width { grid-column: span 2; }
+
+        .record-item {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.04) 0%,
+                rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            border: 1.2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+        .record-item:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.07) 0%,
+                rgba(255, 255, 255, 0.025) 100%);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        .record-item::before { left: 10%; right: 10%; opacity: 0.65; }
+
+        input, select {
+            width: 100%;
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.25) 0%,
+                rgba(0, 0, 0, 0.15) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1.2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 14px;
+            margin-top: 5px;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: rgba(100, 200, 255, 0.3);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 0 0 3px rgba(100, 200, 255, 0.1),
+                0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        input::before { opacity: 0.4; left: 10%; right: 10%; }
+
+        .shift-selector {
+            display: flex;
+            gap: 6px;
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.3) 0%,
+                rgba(0, 0, 0, 0.15) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            margin-bottom: 15px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.15),
+                0 6px 20px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+        .shift-selector::before { opacity: 0.7; left: 10%; right: 10%; }
+
+        .shift-label { flex: 1; text-align: center; padding: 13px 8px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; position: relative; z-index: 2; letter-spacing: 0.3px; border-radius: 16px; border: 1.5px solid transparent; }
+        .shift-label input { display: none; }
+        .shift-label span { opacity: 0.4; transition: all 0.3s ease; }
+        .shift-label .shift-icon { font-size: 18px; filter: grayscale(0.4); transition: all 0.3s ease; }
+        .shift-label.active {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(16px) saturate(1.3);
+            -webkit-backdrop-filter: blur(16px) saturate(1.3);
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.15),
+                inset 0 -2px 2px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+            transform: translateY(0px) scale(0.98);
+        }
+        .shift-label.active span { opacity: 1; }
+        .shift-label.active .shift-icon { filter: grayscale(0) drop-shadow(0 0 8px currentColor); transform: scale(1.15); }
+        .shift-day { color: rgba(250, 204, 21, 0.45); }
+        .shift-day.active { color: #facc15; text-shadow: 0 0 16px rgba(250, 204, 21, 0.35); border: 1.5px solid rgba(250, 204, 21, 0.35); background: linear-gradient(180deg, rgba(250, 204, 21, 0.12) 0%, rgba(250, 204, 21, 0.04) 100%) !important; }
+        .shift-night { color: rgba(56, 189, 248, 0.45); }
+        .shift-night.active { color: #38bdf8; text-shadow: 0 0 16px rgba(56, 189, 248, 0.35); border: 1.5px solid rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0.04) 100%) !important; }
+        .shift-label:not(.active):hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); }
+        .shift-label:not(.active):hover span { opacity: 0.6; }
+        .shift-label:not(.active):hover .shift-icon { filter: grayscale(0.2); }
+
+        /* ===== iOS 26 PILL NAVIGATION ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            min-width: 260px;
+            max-width: 90%;
+            background: linear-gradient(180deg,
+                rgba(30, 35, 50, 0.6) 0%,
+                rgba(15, 20, 35, 0.75) 100%);
+            backdrop-filter: blur(40px) saturate(1.8);
+            -webkit-backdrop-filter: blur(40px) saturate(1.8);
+            border: 1.2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            height: 56px;
+            z-index: 100;
+            padding: 4px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.14),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
+                0 8px 32px rgba(0, 0, 0, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+        .bottom-nav::before {
+            left: 10%;
+            right: 10%;
+            height: 1.5px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 20%,
+                rgba(255, 255, 255, 0.7) 45%,
+                rgba(255, 255, 255, 0.7) 55%,
+                rgba(255, 255, 255, 0.3) 80%,
+                transparent 100%);
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+        .bottom-nav::after {
+            display: block;
+            opacity: 0.5;
+            padding: 1.5px;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.3) 0%,
+                rgba(255, 255, 255, 0.06) 20%,
+                transparent 40%,
+                transparent 60%,
+                rgba(100, 200, 255, 0.06) 85%,
+                rgba(100, 200, 255, 0.12) 100%);
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; visibility: hidden; opacity: 0; transition: 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+
+        .modal-box {
+            background: linear-gradient(180deg,
+                rgba(25, 35, 55, 0.9) 0%,
+                rgba(15, 20, 35, 0.92) 100%);
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            padding: 25px;
+            border-radius: 24px;
+            width: 85%;
+            max-width: 320px;
+            text-align: center;
+            border: 1.2px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.15),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+        .modal-box::before { left: 12%; right: 12%; opacity: 0.8; }
+
+        .upcoming-weeks-box {
+            background: linear-gradient(180deg,
+                rgba(139, 92, 246, 0.12) 0%,
+                rgba(139, 92, 246, 0.04) 100%);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            padding: 12px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 1.2px solid rgba(139, 92, 246, 0.25);
+            box-shadow:
+                inset 0 1px 1px rgba(180, 160, 255, 0.1),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 4px 16px rgba(139, 92, 246, 0.15);
+        }
+        .upcoming-weeks-box::before {
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(180, 160, 255, 0.5) 20%,
+                rgba(200, 180, 255, 0.8) 50%,
+                rgba(180, 160, 255, 0.5) 80%,
+                transparent 100%);
+            opacity: 0.7;
+        }
+
+        /* ===== LIGHT MODE LIQUID GLASS ===== */
+        body.light-mode {
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(200, 220, 255, 0.5) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(230, 210, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(240, 245, 255, 0.6) 0%, transparent 60%),
+                linear-gradient(160deg, #eef2f9 0%, #e2e8f5 40%, #e8edf5 70%, #dce3f0 100%);
+            background-attachment: fixed;
+            --bg-main: #e8edf5;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --text-main: #000000;
+            --text-muted: rgba(0, 0, 0, 0.45);
+            --nav-bg: rgba(232, 237, 245, 0.6);
+            --specular: rgba(255, 255, 255, 0.95);
+            --edge-glow: rgba(255, 255, 255, 0.4);
+        }
+
+        body.light-mode .glass-panel {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.65) 0%,
+                rgba(255, 255, 255, 0.35) 40%,
+                rgba(255, 255, 255, 0.25) 100%);
+            backdrop-filter: blur(40px) saturate(1.7);
+            -webkit-backdrop-filter: blur(40px) saturate(1.7);
+            border-radius: 24px;
+            border: 1.2px solid rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1px 3px rgba(255, 255, 255, 0.9),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.04),
+                0 8px 32px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        body.light-mode .glass-panel::before {
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.7) 15%,
+                rgba(255, 255, 255, 1) 40%,
+                rgba(255, 255, 255, 1) 60%,
+                rgba(255, 255, 255, 0.7) 85%,
+                transparent 100%);
+            opacity: 1;
+        }
+        body.light-mode .glass-panel::after {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 40%,
+                transparent 60%,
+                rgba(200, 220, 255, 0.1) 80%,
+                rgba(200, 220, 255, 0.2) 100%);
+            opacity: 0.8;
+        }
+
+        body.light-mode .stat-box {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.55) 0%,
+                rgba(255, 255, 255, 0.25) 100%);
+            backdrop-filter: blur(30px) saturate(1.6);
+            -webkit-backdrop-filter: blur(30px) saturate(1.6);
+            border: 1.2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 4px 16px rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 500;
+        }
+        body.light-mode .stat-box:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.75) 0%,
+                rgba(255, 255, 255, 0.4) 100%);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow:
+                inset 0 1px 3px rgba(255, 255, 255, 0.95),
+                0 6px 24px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+        body.light-mode .stat-box b { color: #000000; font-size: 17px; font-weight: 700; }
+
+        body.light-mode .record-item {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(255, 255, 255, 0.2) 100%);
+            backdrop-filter: blur(30px) saturate(1.6);
+            -webkit-backdrop-filter: blur(30px) saturate(1.6);
+            border: 1.2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 16px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        body.light-mode .record-item:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.7) 0%,
+                rgba(255, 255, 255, 0.35) 100%);
+        }
+
+        body.light-mode input,
+        body.light-mode select {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.6) 0%,
+                rgba(255, 255, 255, 0.3) 100%);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+            border: 1.2px solid rgba(255, 255, 255, 0.7);
+            color: #000000;
+            border-radius: 14px;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode input:focus,
+        body.light-mode select:focus {
+            border-color: rgba(100, 180, 255, 0.4);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.95),
+                0 0 0 3px rgba(100, 180, 255, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        body.light-mode .shift-selector {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.55) 0%,
+                rgba(255, 255, 255, 0.25) 100%);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.85),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+                0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .shift-label.active {
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.05) 0%,
+                rgba(0, 0, 0, 0.015) 100%);
+            backdrop-filter: blur(16px) saturate(1.3);
+            -webkit-backdrop-filter: blur(16px) saturate(1.3);
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.5),
+                inset 0 -2px 2px rgba(0, 0, 0, 0.06),
+                0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(0px) scale(0.98);
+        }
+        body.light-mode .shift-label span { opacity: 0.4; }
+        body.light-mode .shift-label.active span { opacity: 1; }
+        body.light-mode .shift-day { color: rgba(202, 162, 10, 0.4); }
+        body.light-mode .shift-day.active { color: #ca9a04; text-shadow: 0 0 12px rgba(202, 162, 10, 0.2); border: 1.5px solid rgba(202, 162, 10, 0.3) !important; background: linear-gradient(180deg, rgba(202, 162, 10, 0.1) 0%, rgba(202, 162, 10, 0.03) 100%) !important; }
+        body.light-mode .shift-night { color: rgba(14, 165, 233, 0.4); }
+        body.light-mode .shift-night.active { color: #0ea5e9; text-shadow: 0 0 12px rgba(14, 165, 233, 0.2); border: 1.5px solid rgba(14, 165, 233, 0.3) !important; background: linear-gradient(180deg, rgba(14, 165, 233, 0.1) 0%, rgba(14, 165, 233, 0.03) 100%) !important; }
+        body.light-mode .shift-label:not(.active):hover { background: rgba(0, 0, 0, 0.03); border-color: rgba(0, 0, 0, 0.06); }
+        body.light-mode .shift-label:not(.active):hover span { opacity: 0.55; }
+
+        body.light-mode .bottom-nav {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.55) 0%,
+                rgba(240, 244, 252, 0.7) 100%);
+            backdrop-filter: blur(40px) saturate(1.8);
+            -webkit-backdrop-filter: blur(40px) saturate(1.8);
+            border: 1.2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 999px;
+            box-shadow:
+                inset 0 1px 3px rgba(255, 255, 255, 0.9),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+        body.light-mode .nav-item {
+            color: rgba(0, 0, 0, 0.45);
+        }
+        body.light-mode .nav-item.active {
+            color: #ffffff;
+            background: linear-gradient(180deg,
+                rgba(139, 92, 246, 0.6) 0%,
+                rgba(124, 58, 237, 0.7) 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.35),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.08),
+                0 2px 10px rgba(139, 92, 246, 0.25);
+            border-color: rgba(167, 139, 250, 0.35);
+        }
+        body.light-mode .nav-item:not(.active):hover {
+            background: rgba(0, 0, 0, 0.04);
+            color: rgba(0, 0, 0, 0.65);
+        }
+
+        body.light-mode .modal-box {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(245, 248, 252, 0.92) 100%);
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            border: 1.2px solid rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1px 3px rgba(255, 255, 255, 1),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.04),
+                0 20px 60px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+            color: #000000;
+        }
+
+        body.light-mode .modal-overlay { background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+        body.light-mode label { font-weight: 700; color: #000000; }
+
+        body.light-mode .payroll-table th {
+            background: rgba(200, 230, 215, 0.5);
+            backdrop-filter: blur(8px);
+            color: #047857;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        body.light-mode .payroll-table td {
+            background: rgba(220, 240, 250, 0.35);
+            backdrop-filter: blur(4px);
+            color: #000000;
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        body.light-mode .payroll-table tr:hover td { background: rgba(240, 245, 255, 0.6); }
+        body.light-mode .row-total td { background: rgba(210, 200, 240, 0.45) !important; color: #000000 !important; }
+        body.light-mode .row-net td { background: rgba(200, 230, 215, 0.45) !important; color: #000000 !important; }
+        body.light-mode .btn-delete { background: rgba(239, 68, 68, 0.08); color: #d93025; }
+
+        /* ===== DELETE CONFIRMATION MODAL - Dark Glassmorphism ===== */
+        .delete-modal {
+            background: linear-gradient(180deg,
+                rgba(25, 35, 55, 0.95) 0%,
+                rgba(15, 20, 35, 0.97) 100%) !important;
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            border: 1.2px solid rgba(239, 68, 68, 0.2) !important;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.08),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
+                0 16px 48px rgba(239, 68, 68, 0.15),
+                0 4px 24px rgba(0, 0, 0, 0.4) !important;
+            color: #ffffff;
+            text-align: center;
+            padding: 32px 24px 24px !important;
+        }
+        .delete-modal::before {
+            left: 12%;
+            right: 12%;
+            opacity: 0.9;
+            height: 2px;
+        }
+        .delete-modal::after {
+            display: block;
+            opacity: 0.4;
+            padding: 1.5px;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 100, 100, 0.1) 30%,
+                transparent 50%,
+                transparent 70%,
+                rgba(255, 80, 80, 0.05) 85%,
+                rgba(255, 60, 60, 0.1) 100%);
+        }
+        .delete-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(239, 68, 68, 0.12);
+            border-radius: 50%;
+        }
+        .delete-icon svg {
+            width: 32px;
+            height: 32px;
+            z-index: 2;
+        }
+        /* Sparkle animations */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+        .sparkle.s1 { top: 5px; left: 8px; animation-delay: 0s; width: 3px; height: 3px; }
+        .sparkle.s2 { top: 0; right: 12px; animation-delay: 0.3s; }
+        .sparkle.s3 { bottom: 8px; left: 2px; animation-delay: 0.6s; width: 5px; height: 5px; }
+        .sparkle.s4 { bottom: 2px; right: 6px; animation-delay: 0.9s; width: 3px; height: 3px; }
+        .sparkle.s5 { top: 50%; right: 0; animation-delay: 1.2s; width: 4px; height: 4px; }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .delete-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        .delete-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .delete-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(239, 68, 68, 0.5);
+            background: linear-gradient(180deg,
+                rgba(239, 68, 68, 0.1) 0%,
+                rgba(239, 68, 68, 0.05) 100%);
+            backdrop-filter: blur(10px);
+            color: #fca5a5;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-cancel:hover {
+            background: linear-gradient(180deg,
+                rgba(239, 68, 68, 0.18) 0%,
+                rgba(239, 68, 68, 0.1) 100%);
+            border-color: rgba(239, 68, 68, 0.7);
+            color: #fecaca;
+        }
+        .btn-delete-confirm {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        }
+        .btn-delete-confirm:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-delete-confirm:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+        /* ===== DELETE MODAL LIGHT MODE ===== */
+        body.light-mode .delete-modal {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.95) 0%,
+                rgba(252, 245, 245, 0.97) 100%) !important;
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            border: 1.2px solid rgba(239, 68, 68, 0.15) !important;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.9),
+                0 16px 48px rgba(239, 68, 68, 0.12),
+                0 4px 24px rgba(0, 0, 0, 0.1) !important;
+            color: #1f2937;
+        }
+        body.light-mode .delete-modal::after {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.6) 0%,
+                rgba(255, 200, 200, 0.15) 30%,
+                transparent 50%,
+                transparent 70%,
+                rgba(255, 150, 150, 0.08) 85%,
+                rgba(255, 120, 120, 0.15) 100%);
+        }
+        body.light-mode .delete-icon {
+            background: rgba(239, 68, 68, 0.08);
+        }
+        body.light-mode .delete-title {
+            color: #1f2937;
+        }
+        body.light-mode .delete-subtitle {
+            color: #6b7280;
+        }
+        body.light-mode .btn-cancel {
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+            background: linear-gradient(180deg,
+                rgba(239, 68, 68, 0.06) 0%,
+                rgba(239, 68, 68, 0.02) 100%);
+            color: #ef4444;
+        }
+        body.light-mode .btn-cancel:hover {
+            background: linear-gradient(180deg,
+                rgba(239, 68, 68, 0.12) 0%,
+                rgba(239, 68, 68, 0.06) 100%);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        body.light-mode .btn-delete-confirm {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        body.light-mode .btn-delete-confirm:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        body.light-mode div[style*="စုစုပေါင်း OT"] {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.55) 0%,
+                rgba(255, 255, 255, 0.25) 100%) !important;
+            backdrop-filter: blur(24px) saturate(1.5) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(1.5) !important;
+            border: 1.2px solid rgba(255, 255, 255, 0.65) !important;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 4px 16px rgba(0, 0, 0, 0.06) !important;
+            color: #000000 !important;
+        }
+
+        /* What's New Modal Light Mode */
+        body.light-mode #whatsNewModal .modal-box {
+            color: #000000;
+        }
+        body.light-mode #whatsNewModal .modal-box div[style*="color: #a78bfa"] { color: #7c3aed !important; }
+        body.light-mode #whatsNewModal .modal-box div[style*="color: #10b981"] { color: #059669 !important; }
+        body.light-mode #whatsNewModal .modal-box div[style*="color: #38bdf8"] { color: #0284c7 !important; }
+        body.light-mode #whatsNewModal .modal-box div[style*="color: var(--text-muted)"] { color: rgba(0,0,0,0.5) !important; }
+
+        body.light-mode .upcoming-weeks-box {
+            background: linear-gradient(180deg,
+                rgba(139, 92, 246, 0.1) 0%,
+                rgba(139, 92, 246, 0.03) 100%);
+            border: 1.2px solid rgba(139, 92, 246, 0.2);
+            box-shadow:
+                inset 0 1px 1px rgba(200, 180, 255, 0.15),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 4px 16px rgba(139, 92, 246, 0.08);
+        }
+
+        body.light-mode .app-container { padding: 0 16px; }
+
+        /* ===== OT BREAKDOWN MODAL ===== */
+        .ot-breakdown-box {
+            position: relative;
+            text-align: center;
+            max-width: 350px;
+            padding: 25px;
+        }
+        .ot-breakdown-box::before { left: 12%; right: 12%; opacity: 0.8; }
+        .ot-breakdown-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+        }
+        .ot-breakdown-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .ot-card {
+            background: linear-gradient(180deg,
+                rgba(74, 222, 128, 0.22) 0%,
+                rgba(74, 222, 128, 0.08) 100%);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+            border: 1.5px solid rgba(74, 222, 128, 0.4);
+            border-radius: 16px;
+            padding: 20px 12px;
+            text-align: center;
+            box-shadow:
+                inset 0 1px 2px rgba(74, 222, 128, 0.15),
+                0 4px 16px rgba(74, 222, 128, 0.1);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .ot-card:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(180deg,
+                rgba(74, 222, 128, 0.32) 0%,
+                rgba(74, 222, 128, 0.14) 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(74, 222, 128, 0.2),
+                0 8px 24px rgba(74, 222, 128, 0.18);
+            border-color: rgba(74, 222, 128, 0.55);
+        }
+        .ot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 20%,
+                rgba(255, 255, 255, 0.7) 50%,
+                rgba(255, 255, 255, 0.3) 80%,
+                transparent 100%);
+            border-radius: 50%;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .ot-card-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4ade80;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+        .ot-card-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .ot-breakdown-total {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding-top: 12px;
+            border-top: 1px solid var(--glass-border);
+        }
+        .ot-breakdown-total b {
+            color: #10b981;
+            font-size: 18px;
+            margin-left: 4px;
+        }
+        #total-ot-bar {
+            transition: all 0.25s ease;
+        }
+        #total-ot-bar:hover {
+            border-color: rgba(100, 200, 255, 0.35) !important;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.08),
+                0 4px 20px rgba(100, 200, 255, 0.12) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Light mode OT breakdown */
+        body.light-mode .ot-card {
+            background: linear-gradient(180deg,
+                rgba(74, 222, 128, 0.35) 0%,
+                rgba(74, 222, 128, 0.15) 100%);
+            border-color: rgba(74, 222, 128, 0.5);
+            box-shadow:
+                inset 0 1px 2px rgba(74, 222, 128, 0.2),
+                0 4px 16px rgba(74, 222, 128, 0.12);
+        }
+        body.light-mode .ot-card:hover {
+            background: linear-gradient(180deg,
+                rgba(74, 222, 128, 0.45) 0%,
+                rgba(74, 222, 128, 0.22) 100%);
+            border-color: rgba(74, 222, 128, 0.65);
+        }
+        body.light-mode .ot-card-label {
+            color: #059669;
+        }
+        body.light-mode .ot-card-value {
+            color: #000000;
+        }
+        body.light-mode .ot-breakdown-total {
+            color: rgba(0, 0, 0, 0.5);
+            border-top-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .ot-breakdown-total b {
+            color: #059669;
+        }
+        body.light-mode .ot-breakdown-title {
+            color: #000000;
+            border-bottom-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode #total-ot-bar:hover {
+            border-color: rgba(100, 180, 255, 0.4) !important;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.5),
+                0 4px 20px rgba(100, 180, 255, 0.15) !important;
+        }
+
+        /* ===== COMPACT RATE SETTINGS INPUT ===== */
+        .rate-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        .rate-grid .rate-input {
+            padding: 7px 9px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-top: 0;
+            min-height: 34px;
+        }
+        .rate-grid .rate-input::placeholder {
+            font-size: 11px;
+        }
+        .rate-grid select.rate-input {
+            padding: 7px 9px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-top: 0;
+            min-height: 34px;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 24px;
+        }
+
+        /* Light mode rate inputs */
+        body.light-mode .rate-grid .rate-input {
+            padding: 7px 9px;
+            border-radius: 10px;
+            font-size: 12px;
+            min-height: 34px;
+        }
+        body.light-mode .rate-grid select.rate-input {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,0.35)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            padding: 7px 9px;
+            padding-right: 24px;
+        }
+
+        /* ===== EXISTING STYLES (preserved) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        .app-container { max-width: 480px; margin: 0 auto; padding: 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .app-title { font-size: 24px; font-weight: 700; background: var(--gradient-rgb); background-size: 600% 600%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: liveRGB 4s linear infinite; }
+        @keyframes liveRGB { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .stat-box b { font-size: 16px; display: block; color: #4facfe; }
+        body.light-mode .stat-box b { color: #2563eb; }
+
+        .btn-add { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #10b981; color: white; font-weight: 600; cursor: pointer; margin-top: 15px; }
+        .btn-delete { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            padding: 8px 18px;
+            border-radius: 999px;
+            position: relative;
+            min-width: 60px;
+            height: 46px;
+            gap: 2px;
+        }
+        .nav-item svg { width: 18px; height: 18px; }
+        .nav-item.active {
+            color: #ffffff;
+            background: linear-gradient(180deg,
+                rgba(139, 92, 246, 0.5) 0%,
+                rgba(124, 58, 237, 0.6) 100%);
+            backdrop-filter: blur(12px) saturate(1.3);
+            -webkit-backdrop-filter: blur(12px) saturate(1.3);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.25),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 2px 8px rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(167, 139, 250, 0.25);
+        }
+        .nav-item:not(.active):hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .payroll-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; white-space: nowrap; }
+        .payroll-table th, .payroll-table td { border: 1px solid var(--glass-border); padding: 8px 10px; }
+        .payroll-table th { background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 600; }
+        .payroll-table td { background: rgba(56, 189, 248, 0.05); }
+        .payroll-table tr:hover td { background: rgba(255, 255, 255, 0.1); }
+        .text-left { text-align: left !important; }
+        .row-total td { background: rgba(139, 92, 246, 0.15) !important; font-weight: 600; color: #a78bfa; }
+        .row-net td { background: rgba(16, 185, 129, 0.15) !important; font-weight: 700; color: #10b981; }
+
+        .date-add-row { display: flex; gap: 8px; margin-top: 12px; }
+        .date-add-row input[type="date"] { flex: 1; margin-top: 0; min-height: 42px; }
+        .btn-add-compact { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 10px; width: 48px; height: 42px; font-size: 22px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(16,185,129,0.4); transition: all 0.2s; flex-shrink: 0; }
+        .btn-add-compact:active { transform: scale(0.95); box-shadow: 0 1px 4px rgba(16,185,129,0.3); }
+
+        /* Day-of-week color coding */
+        .record-item.saturday { background: linear-gradient(180deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 193, 7, 0.05) 100%); border: 1.2px solid rgba(255, 193, 7, 0.3); }
+        .record-item.sunday { background: linear-gradient(180deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%); border: 1.2px solid rgba(239, 68, 68, 0.3); }
+        body.light-mode .record-item.saturday { background: linear-gradient(180deg, #fff8e1 0%, #fff3c4 100%); border: 1.2px solid rgba(255, 193, 7, 0.5); }
+        body.light-mode .record-item.sunday { background: linear-gradient(180deg, #fce8e8 0%, #ffcdd2 100%); border: 1.2px solid rgba(239, 68, 68, 0.4); }
+        body.light-mode .record-item.saturday:hover { background: linear-gradient(180deg, #ffecb3 0%, #ffe082 100%); }
+        body.light-mode .record-item.sunday:hover { background: linear-gradient(180deg, #ffcdd2 0%, #ef9a9a 100%); }
+
+        /* Upcoming Weeks */
+        .upcoming-weeks-title { font-size: 11px; color: #a78bfa; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        .upcoming-weeks-list { display: flex; flex-direction: column; justify-content: space-around; font-weight: 700; color: #fff; gap: 5px; }
+        .upcoming-weeks-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 6px 0; cursor: pointer; }
+        .upcoming-weeks-row:last-child { border-bottom: none; }
+        .upcoming-weeks-row .week-name { font-weight: 700; }
+        .upcoming-weeks-row .week-hours { color: #4facfe; font-weight: 700; }
+
+        body.light-mode .upcoming-weeks-title { color: #000000; }
+        body.light-mode .upcoming-weeks-list { color: #000000; }
+        body.light-mode .upcoming-weeks-row { border-bottom-color: rgba(0,0,0,0.08); }
+        body.light-mode .upcoming-weeks-row .week-name { color: #000000; }
+        body.light-mode .upcoming-weeks-row .week-hours { color: #2563eb; }
+
+        /* ===== CUSTOM STATUS DROPDOWN ===== */
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+            user-select: none;
+            margin-top: 5px;
+        }
+        .dropdown-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.25) 0%,
+                rgba(0, 0, 0, 0.15) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1.2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.15);
+            transition: all 0.25s ease;
+        }
+        .dropdown-trigger:hover {
+            border-color: rgba(100, 200, 255, 0.3);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 0 0 3px rgba(100, 200, 255, 0.08),
+                0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .dropdown-trigger.active {
+            border-color: rgba(100, 200, 255, 0.35);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 0 0 3px rgba(100, 200, 255, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .dropdown-selected {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .dropdown-arrow {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s ease;
+            opacity: 0.6;
+        }
+        .dropdown-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg,
+                rgba(30, 35, 55, 0.98) 0%,
+                rgba(15, 20, 35, 0.99) 100%);
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            border: 1.2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 8px;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.96);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 20px 60px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+        .dropdown-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 3px;
+        }
+        .dropdown-item:last-child {
+            margin-bottom: 0;
+        }
+        .dropdown-item:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(255, 255, 255, 0.03) 100%);
+        }
+        .dropdown-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.12) 0%,
+                rgba(100, 200, 255, 0.06) 100%);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+        }
+        .status-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .dropdown-item-info {
+            flex: 1;
+        }
+        .dropdown-item-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+        .dropdown-item-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        /* Light mode custom dropdown */
+        body.light-mode .dropdown-trigger {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.6) 0%,
+                rgba(255, 255, 255, 0.3) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.7);
+            color: #000000;
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .dropdown-menu {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.98) 0%,
+                rgba(245, 248, 252, 0.99) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.9),
+                0 20px 60px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+        }
+        body.light-mode .dropdown-item:hover {
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.04) 0%,
+                rgba(0, 0, 0, 0.02) 100%);
+        }
+        body.light-mode .dropdown-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.15) 0%,
+                rgba(100, 180, 255, 0.08) 100%);
+            border-color: rgba(100, 180, 255, 0.25);
+        }
+        body.light-mode .dropdown-item-title {
+            color: #000000;
+        }
+
+
+        /* ===== WEEKEND CHOICE CARD TOGGLE ===== */
+        .weekend-toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .weekend-card {
+            position: relative;
+            cursor: pointer;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .weekend-card input {
+            display: none !important;
+        }
+        .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.04) 0%,
+                rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1.2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .weekend-card:hover .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(255, 255, 255, 0.03) 100%);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 6px 20px rgba(0, 0, 0, 0.25);
+            transform: translateY(-2px);
+        }
+        .weekend-card input:checked + .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.12) 0%,
+                rgba(100, 200, 255, 0.06) 100%);
+            border: 1.2px solid rgba(100, 200, 255, 0.3);
+            box-shadow:
+                inset 0 1px 2px rgba(100, 200, 255, 0.15),
+                0 0 0 1px rgba(100, 200, 255, 0.1),
+                0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        .weekend-card-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        .weekend-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .weekend-card input:checked + .weekend-card-inner .weekend-card-title {
+            color: #7dd3fc;
+        }
+        .weekend-card-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+        .weekend-card input:checked + .weekend-card-inner .weekend-card-sub {
+            color: rgba(125, 211, 252, 0.7);
+        }
+        /* Specular highlight for weekend cards */
+        .weekend-card-inner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.2) 20%,
+                rgba(255, 255, 255, 0.5) 50%,
+                rgba(255, 255, 255, 0.2) 80%,
+                transparent 100%);
+            border-radius: 50%;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        /* Light mode weekend cards */
+        body.light-mode .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(255, 255, 255, 0.2) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.65);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.03),
+                0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        body.light-mode .weekend-card:hover .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.7) 0%,
+                rgba(255, 255, 255, 0.35) 100%);
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+        body.light-mode .weekend-card input:checked + .weekend-card-inner {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.18) 0%,
+                rgba(100, 180, 255, 0.1) 100%);
+            border: 1.2px solid rgba(100, 180, 255, 0.35);
+            box-shadow:
+                inset 0 1px 2px rgba(100, 180, 255, 0.2),
+                0 0 0 1px rgba(100, 180, 255, 0.15),
+                0 6px 24px rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .weekend-card-title {
+            color: #000000;
+        }
+        body.light-mode .weekend-card input:checked + .weekend-card-inner .weekend-card-title {
+            color: #0284c7;
+        }
+        body.light-mode .weekend-card-sub {
+            color: rgba(0, 0, 0, 0.45);
+        }
+        body.light-mode .weekend-card input:checked + .weekend-card-inner .weekend-card-sub {
+            color: rgba(2, 132, 199, 0.7);
+        }
+
+        /* ===== CUSTOM DATE FILTER SYSTEM ===== */
+        .date-filter-container {
+            position: relative;
+        }
+        .date-filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.15) 0%,
+                rgba(100, 200, 255, 0.06) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1.2px solid rgba(100, 200, 255, 0.2);
+            border-radius: 12px;
+            color: #4facfe;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow:
+                inset 0 1px 1px rgba(100, 200, 255, 0.1),
+                0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        .filter-btn:hover {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.25) 0%,
+                rgba(100, 200, 255, 0.1) 100%);
+            border-color: rgba(100, 200, 255, 0.35);
+            box-shadow:
+                inset 0 1px 2px rgba(100, 200, 255, 0.15),
+                0 4px 16px rgba(100, 200, 255, 0.15);
+            transform: translateY(-1px);
+        }
+        .filter-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            padding: 3px 10px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #fff;
+            animation: filterBadgeIn 0.3s ease;
+        }
+        @keyframes filterBadgeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .filter-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 200px;
+            background: linear-gradient(180deg,
+                rgba(30, 35, 55, 0.98) 0%,
+                rgba(15, 20, 35, 0.99) 100%);
+            backdrop-filter: blur(50px) saturate(1.8);
+            -webkit-backdrop-filter: blur(50px) saturate(1.8);
+            border: 1.2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 8px;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.96);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.1),
+                0 20px 60px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+        .filter-dropdown-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .filter-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 3px;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .filter-dropdown-item:last-child {
+            margin-bottom: 0;
+        }
+        .filter-dropdown-item:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.08) 0%,
+                rgba(255, 255, 255, 0.03) 100%);
+        }
+        .filter-dropdown-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.12) 0%,
+                rgba(100, 200, 255, 0.06) 100%);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+        }
+        .filter-dropdown-item .filter-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .filter-dropdown-item .filter-label {
+            flex: 1;
+        }
+        .filter-panel {
+            margin-top: 12px;
+            padding: 14px;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.04) 0%,
+                rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            border: 1.2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: filterPanelIn 0.3s ease;
+        }
+        @keyframes filterPanelIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .filter-panel-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .filter-panel select,
+        .filter-panel input[type="date"] {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        .filter-panel select:last-child,
+        .filter-panel input[type="date"]:last-child {
+            margin-bottom: 0;
+        }
+        .week-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .week-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.04) 0%,
+                rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1.2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.06),
+                0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .week-list-item:hover {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.1) 0%,
+                rgba(100, 200, 255, 0.04) 100%);
+            border-color: rgba(100, 200, 255, 0.2);
+        }
+        .week-list-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 200, 255, 0.15) 0%,
+                rgba(100, 200, 255, 0.06) 100%);
+            border-color: rgba(100, 200, 255, 0.3);
+        }
+        .week-list-item .week-name {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .week-list-item .week-record-count {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .date-range-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .no-records-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .no-records-msg .no-records-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        .no-records-msg .no-records-text {
+            font-weight: 500;
+        }
+        /* Light mode date filter */
+        body.light-mode .filter-btn {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.2) 0%,
+                rgba(100, 180, 255, 0.08) 100%);
+            border: 1.2px solid rgba(100, 180, 255, 0.25);
+            color: #2563eb;
+            box-shadow:
+                inset 0 1px 2px rgba(100, 180, 255, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .filter-btn:hover {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.3) 0%,
+                rgba(100, 180, 255, 0.12) 100%);
+            border-color: rgba(100, 180, 255, 0.4);
+        }
+        body.light-mode .filter-dropdown-menu {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.98) 0%,
+                rgba(245, 248, 252, 0.99) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.9),
+                0 20px 60px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+        }
+        body.light-mode .filter-dropdown-item:hover {
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.04) 0%,
+                rgba(0, 0, 0, 0.02) 100%);
+        }
+        body.light-mode .filter-dropdown-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.15) 0%,
+                rgba(100, 180, 255, 0.08) 100%);
+            border-color: rgba(100, 180, 255, 0.25);
+        }
+        body.light-mode .filter-panel {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(255, 255, 255, 0.2) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.65);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        body.light-mode .week-list-item {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(255, 255, 255, 0.2) 100%);
+            border: 1.2px solid rgba(255, 255, 255, 0.65);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .week-list-item:hover {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.15) 0%,
+                rgba(100, 180, 255, 0.06) 100%);
+            border-color: rgba(100, 180, 255, 0.3);
+        }
+        body.light-mode .week-list-item.active {
+            background: linear-gradient(180deg,
+                rgba(100, 180, 255, 0.2) 0%,
+                rgba(100, 180, 255, 0.1) 100%);
+            border-color: rgba(100, 180, 255, 0.4);
+        }
+
+
+        /* Fix: Allow filter dropdown to overflow in history panel */
+        .glass-panel.history-panel {
+            overflow: visible;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="app-title">⏱️ MyOT Pro <span style="font-size:12px; color:var(--text-muted); font-weight:400;">v0.0.0.64</span></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button onclick="showWhatsNew()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color:#fff; border:none; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor:pointer; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.35); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">📢 What's New</button>
+            <button onclick="document.body.classList.toggle('light-mode')" style="background:none; border:none; color:var(--text-main); cursor:pointer;">🌙</button>
+        </div>
+    </div>
+
+    <div id="tab-dashboard" class="tab-content active">
+        <section class="glass-panel">
+            <div style="font-weight:600; margin-bottom:10px;">🔍 ရက်စွဲအလိုက် အစီရင်ခံစာထုတ်ရန်</div>
+            
+            <div class="upcoming-weeks-box">
+                <div class="upcoming-weeks-title">UPCOMING WEEKS</div>
+                <div id="week-list-display" class="upcoming-weeks-list">
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-box" onclick="filterByStatus('normal')">ရိုးရိုးဆင်းရက်<b id="count-normal">0 d</b></div>
+                <div class="stat-box" onclick="filterByStatus('weekend')">စနေ/တနင်္ဂနွေ<b id="count-weekend">0 d</b></div>
+                <div class="stat-box" onclick="filterByStatus('holiday')">ပိတ်ရက်<b id="count-holiday">0 d</b></div>
+                <div class="stat-box" onclick="filterByStatus('leave')">အလုပ်ပျက်ရက်<b id="count-leave">0 d</b></div>
+                <div class="stat-box full-width" onclick="filterByCompanyHoliday()">company/အစိုးရ ပိတ်ရက်<b id="count-company-holiday" style="color: #ec4899;">0 d</b></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <div class="stat-box" style="flex:1;" onclick="filterByOTType('normal')">နေ့ခင်း OT<b id="val-normal-ot" style="color: #10b981;">0.0 hrs</b></div>
+                <div class="stat-box" style="flex:1;" onclick="filterByOTType('weekend')">စနေ/တနင်္ဂနွေ OT<b id="val-weekend-ot" style="color: #f59e0b;">0.0 hrs</b></div>
+            </div>
+
+            <div id="total-ot-bar" style="margin-top:15px; text-align:center; padding:12px; background:rgba(0,0,0,0.25); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.08); border-radius:10px; font-weight:600; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); cursor:pointer;" onclick="showOTBreakdown()">1လအတွင်း စုစုပေါင်း OT: <b id="total-ot" style="display:inline;">0.0</b> hrs</div>
+        </section>
+
+        <section class="glass-panel">
+            <div style="font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+                <span>📊</span> <span id="payroll-period-title">လစာတွက်ချက်မှုအကျဉ်းချုပ်</span>
+            </div>
+            <!-- Month Filter -->
+            <div class="month-filter-box" style="margin-bottom:15px;">
+                <div class="custom-dropdown" id="monthFilterDropdown" style="max-width:280px; margin:0 auto;">
+                    <div class="dropdown-trigger" onclick="toggleMonthFilter()">
+                        <div class="dropdown-selected" id="monthFilterSelected">
+                            <span class="status-icon" style="background:rgba(139,92,246,0.2);color:#a78bfa;">📅</span>
+                            <span class="status-text" id="monthFilterText">လက်ရှိလစာတွက် ကာလ</span>
+                        </div>
+                        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="dropdown-menu" id="monthFilterMenu" style="max-height:260px; overflow-y:auto;">
+                    </div>
+                </div>
+            </div>
+            <div style="overflow-x: auto; border-radius: 8px; border: 1px solid var(--glass-border);">
+                <table class="payroll-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left">ဝင်ငွေ</th>
+                            <th>ပမာဏ</th>
+                            <th>နှုန်း</th>
+                            <th>ငွေပမာဏ</th>
+                            <th class="text-left">နှုတ်ယူငွေ</th>
+                            <th>ငွေပမာဏ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="text-left">1. ဝင်ငွေ</td><td id="p-normal">0</td><td id="r-daily">380</td><td id="t-daily">0 ฿</td><td class="text-left">1. လူမှုပူလုံရေး/အခွန်/အခြား</td><td id="t-deduct">0.00 ฿</td></tr>
+                        <tr><td class="text-left">2. OT 1.0x</td><td id="p-ot1">0</td><td id="r-ot1">47.50</td><td id="t-ot1">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">3. OT 1.5x</td><td id="p-ot15">0</td><td id="r-ot15">71.25</td><td id="t-ot15">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">4. OT 2.0x</td><td id="p-ot2">0</td><td id="r-ot2">95.00</td><td id="t-ot2">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">5. OT 3.0x</td><td id="p-ot3">0</td><td id="r-ot3">142.50</td><td id="t-ot3">0 ฿</td><td></td><td></td></tr>
+                        <tr id="row-night"><td class="text-left">6. ညကြေး</td><td id="p-night">0</td><td id="r-night">60</td><td id="t-night">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">7. ထမင်းကြေး/ရိုးရိုး</td><td id="p-meal-normal">0</td><td id="r-meal-normal">35</td><td id="t-meal-normal">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">8. ထမင်းကြေး/OT</td><td id="p-meal-ot">0</td><td id="r-meal-ot">20</td><td id="t-meal-ot">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">9. ရက်မှန်ကြေး</td><td id="p-attendance">0</td><td id="r-attendance">0</td><td id="t-attendance">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">10. အဆောင်ခ</td><td id="p-dorm">1</td><td id="r-dorm">800</td><td id="t-dorm">0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">12. ရာထူးကြေး</td><td>0</td><td>0</td><td>0 ฿</td><td></td><td></td></tr>
+                        <tr><td class="text-left">13. အခြား</td><td>0</td><td>0</td><td>0 ฿</td><td></td><td></td></tr>
+                        <tr class="row-total">
+                            <td colspan="3" style="text-align: center;">စုစုပေါင်း ဝင်ငွေ</td>
+                            <td id="grand-total">0 ฿</td>
+                            <td style="text-align: center;">စုစုပေါင်း နှုတ်ယူငွေ</td>
+                            <td id="total-deduct">0.00 ฿</td>
+                        </tr>
+                        <tr class="row-net">
+                            <td colspan="5" style="text-align: left;">အသားတင် ဝင်ငွေ</td>
+                            <td id="net-total">0 ฿</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="tab-add" class="tab-content">
+        <section class="glass-panel">
+            <div class="shift-selector">
+                <label class="shift-label shift-day active" id="lbl-shift-day" onclick="selectShift('day')">
+                    <input type="radio" name="shiftType" value="day" checked>
+                    <span class="shift-icon">☀️</span>
+                    <span>Day Shift</span>
+                </label>
+                <label class="shift-label shift-night" id="lbl-shift-night" onclick="selectShift('night')">
+                    <input type="radio" name="shiftType" value="night">
+                    <span class="shift-icon">🌙</span>
+                    <span>Night Shift</span>
+                </label>
+            </div>
+
+            <div class="date-add-row">
+                <input type="date" id="recordDate" onchange="autoSelectStatus()">
+                <button class="btn-add-compact" onclick="addRecord()">+</button>
+            </div>
+
+            <div id="otSection">
+                <label style="margin-top:12px;">OT နာရီ</label>
+                <input type="number" id="otHours" step="0.5" placeholder="OT နာရီ (ဥပမာ - 2.5)">
+            </div>
+
+            <label style="margin-top:12px;">အခြေအနေသတ်မှတ်ချက်</label>
+            <!-- Hidden native select for JS compatibility -->
+            <select id="recordStatus" onchange="checkWeekend()" style="display:none;">
+                <option value="normal">ရိုးရိုးအလုပ်ဆင်းရက်</option>
+                <option value="weekend">စနေ/တနင်္ဂနွေ</option>
+                <option value="holiday">ပိတ်ရက်</option>
+                <option value="leave">အလုပ်ပျက်ရက် (Leave)</option>
+            </select>
+            <!-- Custom Beautiful Dropdown -->
+            <div class="custom-dropdown" id="customStatusDropdown">
+                <div class="dropdown-trigger" onclick="toggleStatusDropdown()">
+                    <div class="dropdown-selected" id="dropdownSelected">
+                        <span class="status-icon" style="background:rgba(16,185,129,0.2);color:#10b981;">💼</span>
+                        <span class="status-text">ရိုးရိုးအလုပ်ဆင်းရက်</span>
+                    </div>
+                    <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <div class="dropdown-item" data-value="normal" onclick="selectStatus('normal')">
+                        <span class="status-icon" style="background:rgba(16,185,129,0.2);color:#10b981;">💼</span>
+                        <div class="dropdown-item-info">
+                            <div class="dropdown-item-title">ရိုးရိုးအလုပ်ဆင်းရက်</div>
+                            <div class="dropdown-item-sub">ပုံမှန် လုပ်ငန်းရက်</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-item" data-value="weekend" onclick="selectStatus('weekend')">
+                        <span class="status-icon" style="background:rgba(245,158,11,0.2);color:#f59e0b;">📅</span>
+                        <div class="dropdown-item-info">
+                            <div class="dropdown-item-title">စနေ / တနင်္ဂနွေ</div>
+                            <div class="dropdown-item-sub">အလုပ်ဆင်း / အားလပ်ရက် ရွေးချယ်ရန်</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-item" data-value="holiday" onclick="selectStatus('holiday')">
+                        <span class="status-icon" style="background:rgba(139,92,246,0.2);color:#a78bfa;">🎉</span>
+                        <div class="dropdown-item-info">
+                            <div class="dropdown-item-title">ပိတ်ရက်</div>
+                            <div class="dropdown-item-sub">Company/အစိုးရ ပိတ်ရက် (+1 နေ့စားခ)</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-item" data-value="leave" onclick="selectStatus('leave')">
+                        <span class="status-icon" style="background:rgba(239,68,68,0.2);color:#ef4444;">🏖️</span>
+                        <div class="dropdown-item-info">
+                            <div class="dropdown-item-title">အလုပ်ပျက်ရက် (Leave)</div>
+                            <div class="dropdown-item-sub">AL / SL / PL ရွေးချယ်ရန်</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="weekendChoice" class="weekend-choice" style="display:none; margin-top:12px;">
+                <div class="weekend-toggle-grid">
+                    <label class="weekend-card" id="card-working">
+                        <input type="radio" name="weekendStatus" value="အလုပ်ဆင်းသည်" onclick="checkWeekend()" checked>
+                        <div class="weekend-card-inner">
+                            <div class="weekend-card-icon">💼</div>
+                            <div class="weekend-card-title">အလုပ်ဆင်းသည်</div>
+                            <div class="weekend-card-sub">+ OT နာရီ ထည့်သွင်းရန်</div>
+                        </div>
+                    </label>
+                    <label class="weekend-card" id="card-off">
+                        <input type="radio" name="weekendStatus" value="အားလပ်ရက်" onclick="checkWeekend()">
+                        <div class="weekend-card-inner">
+                            <div class="weekend-card-icon">🏠</div>
+                            <div class="weekend-card-title">အားလပ်ရက်</div>
+                            <div class="weekend-card-sub">နေ့စားခမရ (အားလပ်)</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div id="leaveChoice" style="display:none; margin-top:10px;">
+                <label style="display:block; margin-bottom:5px;">ခွင့်အမျိုးအစား ရွေးချယ်ရန်</label>
+                <select id="leaveType" style="display:none;">
+                    <option value="AL" selected>AL - Annual Leave</option>
+                    <option value="SL">SL - Sick Leave</option>
+                    <option value="PL">PL - Personal Leave</option>
+                    <option value="AB">AB - Absent</option>
+                </select>
+                <!-- Custom Leave Type Dropdown -->
+                <div class="custom-dropdown custom-leave-dropdown" id="customLeaveDropdown">
+                    <div class="dropdown-trigger" onclick="toggleLeaveDropdown()">
+                        <div class="dropdown-selected" id="leaveDropdownSelected">
+                            <span class="status-icon" style="background:rgba(16,185,129,0.2);color:#10b981;">✈️</span>
+                            <span class="status-text">AL - Annual Leave</span>
+                        </div>
+                        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="dropdown-menu" id="leaveDropdownMenu">
+                        <div class="dropdown-item active" data-value="AL" onclick="selectLeaveType('AL')">
+                            <span class="status-icon" style="background:rgba(16,185,129,0.2);color:#10b981;">✈️</span>
+                            <div class="dropdown-item-info">
+                                <div class="dropdown-item-title">AL - Annual Leave</div>
+                                <div class="dropdown-item-sub">ရက်မှန်ကြေးမပျက် + နေ့စားခရ</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item" data-value="SL" onclick="selectLeaveType('SL')">
+                            <span class="status-icon" style="background:rgba(245,158,11,0.2);color:#f59e0b;">🤒</span>
+                            <div class="dropdown-item-info">
+                                <div class="dropdown-item-title">SL - Sick Leave</div>
+                                <div class="dropdown-item-sub">ရက်မှန်ကြေးပျက် + နေ့စားခရ</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item" data-value="PL" onclick="selectLeaveType('PL')">
+                            <span class="status-icon" style="background:rgba(139,92,246,0.2);color:#a78bfa;">🏡</span>
+                            <div class="dropdown-item-info">
+                                <div class="dropdown-item-title">PL - Personal Leave</div>
+                                <div class="dropdown-item-sub">ရက်မှန်ကြေးပျက် + နေ့စားခရ</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item" data-value="AB" onclick="selectLeaveType('AB')">
+                            <span class="status-icon" style="background:rgba(239,68,68,0.2);color:#ef4444;">🏖️</span>
+                            <div class="dropdown-item-info">
+                                <div class="dropdown-item-title">AB - Absent</div>
+                                <div class="dropdown-item-sub">ရက်မှန်ကြေးပျက် + နေ့စားခမရ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border:0; border-top:1px solid var(--glass-border); margin: 15px 0;">
+
+            <div style="font-weight:600; margin-bottom:10px; font-size:14px;">⚙️ နှုန်းထားသတ်မှတ်ချက် (Auto-save)</div>
+            <div class="rate-grid">
+                <input type="number" id="sDaily" class="rate-input" placeholder="1ရက်လုပ်ခ (380)" onchange="saveRates()">
+                <input type="number" id="sOT1" class="rate-input" placeholder="OT 1x (47.50)" onchange="saveRates()">
+                <input type="number" id="sOT15" class="rate-input" placeholder="OT 1.5x (71.25)" onchange="saveRates()">
+                <input type="number" id="sOT2" class="rate-input" placeholder="OT 2x (95.00)" onchange="saveRates()">
+                <input type="number" id="sOT3" class="rate-input" placeholder="OT 3x (142.50)" onchange="saveRates()">
+                <input type="number" id="sMeal" class="rate-input" placeholder="ထမင်းကြေး/ရိုးရိုး (35)" onchange="saveRates()">
+                <input type="number" id="sOTMeal" class="rate-input" placeholder="ထမင်းကြေး/OT (20)" onchange="saveRates()">
+                <input type="number" id="sNight" class="rate-input" placeholder="ညကြေး (60)" onchange="saveRates()" style="display: none;">
+
+                <select id="sAttendance" class="rate-input" onchange="saveRates()">
+                    <option value="300">ရက်မှန်ကြေး (300 ฿)</option>
+                    <option value="400">ရက်မှန်ကြေး (400 ฿)</option>
+                    <option value="500">ရက်မှန်ကြေး (500 ฿)</option>
+                </select>
+
+                <input type="number" id="sDorm" class="rate-input" placeholder="အဆောင်ခ (800)" onchange="saveRates()">
+                <input type="number" id="sDeduct" class="rate-input" placeholder="လူမှုဖူလုံရေး % (5)" onchange="saveRates()">
+                <input type="number" id="sSSCap" class="rate-input" placeholder="လူမှုဖူလုံရေး Cap (THB) (15000)" onchange="saveRates()">
+            </div>
+            <button class="btn-add" onclick="addRecord()" style="display:none;">+ ထည့်မည်</button>
+        </section>
+    </div>
+
+    <div id="tab-history" class="tab-content">
+        <section class="glass-panel history-panel">
+            <div class="date-filter-header">
+                <div style="font-weight:600;">📅 နေ့စဉ်မှတ်တမ်းများ <span id="activeFilterBadge"></span></div>
+                <div class="date-filter-container">
+                    <button class="filter-btn" onclick="toggleDateFilterDropdown()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                        </svg>
+                        <span id="filterBtnText">No filters</span>
+                    </button>
+                    <div class="filter-dropdown-menu" id="dateFilterDropdownMenu">
+                        <div class="filter-dropdown-item" data-filter="year" onclick="selectDateFilterType('year')">
+                            <span class="filter-icon" style="background:rgba(100,200,255,0.15);color:#4facfe;">📆</span>
+                            <span class="filter-label">Year</span>
+                        </div>
+                        <div class="filter-dropdown-item" data-filter="month" onclick="selectDateFilterType('month')">
+                            <span class="filter-icon" style="background:rgba(139,92,246,0.15);color:#a78bfa;">🗓️</span>
+                            <span class="filter-label">Month</span>
+                        </div>
+                        <div class="filter-dropdown-item" data-filter="week" onclick="selectDateFilterType('week')">
+                            <span class="filter-icon" style="background:rgba(16,185,129,0.15);color:#10b981;">📋</span>
+                            <span class="filter-label">Week</span>
+                        </div>
+                        <div class="filter-dropdown-item" data-filter="day" onclick="selectDateFilterType('day')">
+                            <span class="filter-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;">📅</span>
+                            <span class="filter-label">Day</span>
+                        </div>
+                        <div class="filter-dropdown-item" data-filter="personalized" onclick="selectDateFilterType('personalized')">
+                            <span class="filter-icon" style="background:rgba(236,72,153,0.15);color:#ec4899;">🔍</span>
+                            <span class="filter-label">Personalized</span>
+                        </div>
+                        <div class="filter-dropdown-item" data-filter="none" onclick="selectDateFilterType('none')">
+                            <span class="filter-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;">❌</span>
+                            <span class="filter-label">No filters</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Year Filter Panel -->
+            <div id="yearFilterPanel" class="filter-panel" style="display:none;">
+                <div class="filter-panel-title">📆 Year ရွေးချယ်ရန်</div>
+                <select id="yearPicker" onchange="applyYearFilter()">
+                    <option value="">Year ရွေးပါ</option>
+                </select>
+            </div>
+
+            <!-- Month Filter Panel -->
+            <div id="monthFilterPanel" class="filter-panel" style="display:none;">
+                <div class="filter-panel-title">🗓️ Month ရွေးချယ်ရန်</div>
+                <select id="monthPicker" onchange="applyMonthFilter()">
+                    <option value="">Month ရွေးပါ</option>
+                    <option value="0">January</option>
+                    <option value="1">February</option>
+                    <option value="2">March</option>
+                    <option value="3">April</option>
+                    <option value="4">May</option>
+                    <option value="5">June</option>
+                    <option value="6">July</option>
+                    <option value="7">August</option>
+                    <option value="8">September</option>
+                    <option value="9">October</option>
+                    <option value="10">November</option>
+                    <option value="11">December</option>
+                </select>
+            </div>
+
+            <!-- Week Filter Panel -->
+            <div id="weekFilterPanel" class="filter-panel" style="display:none;">
+                <div class="filter-panel-title">📋 Week ရွေးချယ်ရန်</div>
+                <div id="weekListContainer" class="week-list-container"></div>
+            </div>
+
+            <!-- Day Filter Panel -->
+            <div id="dayFilterPanel" class="filter-panel" style="display:none;">
+                <div class="filter-panel-title">📅 Filter Date ရွေးချယ်ရန်</div>
+                <input type="date" id="dayPicker" onchange="applyDayFilter()">
+            </div>
+
+            <!-- Personalized Filter Panel -->
+            <div id="personalizedFilterPanel" class="filter-panel" style="display:none;">
+                <div class="filter-panel-title">🔍 Date Range သတ်မှတ်ရန်</div>
+                <div class="date-range-row">
+                    <div>
+                        <label style="font-size:11px; color:var(--text-muted);">Start Date</label>
+                        <input type="date" id="startDatePicker">
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:var(--text-muted);">End Date</label>
+                        <input type="date" id="endDatePicker">
+                    </div>
+                </div>
+                <button class="btn-add" onclick="applyPersonalizedFilter()" style="margin-top:10px;">Filter လုပ်မည်</button>
+            </div>
+
+            <div id="historyList" style="margin-top:15px;"></div>
+        </section>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('tab-dashboard', this)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('tab-add', this)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        <span>Add</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('tab-history', this)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>Record</span>
+    </div>
+</nav>
+
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-box delete-modal">
+        <div class="delete-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="sparkle s1"></span>
+            <span class="sparkle s2"></span>
+            <span class="sparkle s3"></span>
+            <span class="sparkle s4"></span>
+            <span class="sparkle s5"></span>
+        </div>
+        <h3 class="delete-title">မှတ်တမ်းကို ဖျက်မလား?</h3>
+        <p class="delete-subtitle">ဤမှတ်တမ်းကို ဖျက်လိုက်ပါက <br>ပြန်မရတော့ပါ</p>
+        <div class="delete-actions">
+            <button class="btn-cancel" onclick="closeModal('confirmModal')">မဖျက်တော့ပါ</button>
+            <button class="btn-delete-confirm" onclick="executeDelete()">ဖျက်မယ်</button>
+        </div>
+    </div>
+</div>
+<div id="otBreakdownModal" class="modal-overlay">
+    <div class="modal-box ot-breakdown-box">
+        <button onclick="closeModal('otBreakdownModal')" style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); border: none; color: var(--text-main); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;">✕</button>
+        <div class="ot-breakdown-title">
+            ⏱️ OT နာရီ အသေးစိတ်
+        </div>
+        <div class="ot-breakdown-grid">
+            <div class="ot-card">
+                <div class="ot-card-label">အချိန်ပို OT 1x</div>
+                <div class="ot-card-value" id="ot-1x">0.0 နာရီ</div>
+            </div>
+            <div class="ot-card">
+                <div class="ot-card-label">အချိန်ပို OT 1.5x</div>
+                <div class="ot-card-value" id="ot-15x">0.0 နာရီ</div>
+            </div>
+            <div class="ot-card">
+                <div class="ot-card-label">အချိန်ပို OT 2x</div>
+                <div class="ot-card-value" id="ot-2x">0.0 နာရီ</div>
+            </div>
+            <div class="ot-card">
+                <div class="ot-card-label">အချိန်ပို OT 3x</div>
+                <div class="ot-card-value" id="ot-3x">0.0 နာရီ</div>
+            </div>
+        </div>
+        <div class="ot-breakdown-total">
+            စုစုပေါင်း OT: <b id="ot-total-popup">0.0</b> hrs
+        </div>
+    </div>
+</div>
+<div id="alertModal" class="modal-overlay">
+    <div class="modal-box">
+        <div style="font-size:40px; margin-bottom:10px;">⚠️</div>
+        <p id="alertMessage" style="margin-bottom:20px;"></p>
+        <button onclick="closeModal('alertModal')" style="width:100%; padding:12px; border-radius:10px; border:none; cursor:pointer; background:#10b981; color:#fff;">OK</button>
+    </div>
+</div>
+
+<div id="detailModal" class="modal-overlay" onclick="handleDetailOverlayClick(event)">
+    <div class="modal-box" style="position: relative; text-align: left; max-width: 350px; padding: 20px;" onclick="event.stopPropagation()">
+        <button onclick="closeRecordDetail()" style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); border: none; color: var(--text-main); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;">✕</button>
+        <div style="font-weight: 600; font-size: 16px; margin-bottom: 20px; text-align: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">
+            📅 <span id="mdTitleDate"></span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">ပုံမှန် နေ့စား</span>
+            <span style="font-weight: 600; text-align: right; color: #10b981;" id="mdDailyRate"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">OT ကြေး</span>
+            <span style="font-weight: 600; text-align: right; color: #10b981;" id="mdOTPay"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">ထမင်းကြေး/ရေကြေး</span>
+            <span style="font-weight: 600; text-align: right; color: #10b981;" id="mdMealNormal"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">ထမင်းကြေး/OT</span>
+            <span style="font-weight: 600; text-align: right; color: #10b981;" id="mdMealOT"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">အလုပ်အမျိုးအစား</span>
+            <span style="font-weight: 600; text-align: right; display: inline-block; color: #10b981;" id="mdTypeShift"></span>
+        </div>
+        <div id="mdNightRow" style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; align-items: center;">
+            <span style="color: var(--text-muted); padding-right: 10px;">ညကြေး</span>
+            <span style="font-weight: 600; text-align: right; color: #10b981;" id="mdNightTotal"></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 15px; margin-top: 5px; font-size: 14px; align-items: center; border-top: 2px solid rgba(16, 185, 129, 0.3);">
+            <span style="color: #10b981; font-weight: 700;">စုစုပေါင်းဝင်ငွေ</span>
+            <span style="color: #10b981; font-weight: 700; font-size: 16px;" id="mdDayGrandTotal"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let records = JSON.parse(localStorage.getItem('records')) || []; 
+    let addedDates = new Set(records.map(r => r.date));
+    let itemToDelete = null;
+
+    function parseLocalDate(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return new Date(dateStr);
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    }
+
+    // Sort master records array by date
+    function sortRecords() {
+        records.sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function formatDateShort(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return dateStr;
+        const [y, m, d] = dateStr.split('-');
+        if (!y || !m || !d) return dateStr;
+        return `${d}-${m}-${y.slice(-2)}`;
+    }
+
+    function getDayOfWeek(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return -1;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return -1;
+        return new Date(y, m - 1, d).getDay();
+    }
+
+    // Payroll period logic: 26th of previous month to 25th of current month
+    function getPayrollPeriod(customDate = new Date()) {
+        const currentDay = customDate.getDate();
+        let startMonth, startYear, endMonth, endYear;
+        
+        if (currentDay >= 26) {
+            startMonth = customDate.getMonth();
+            startYear = customDate.getFullYear();
+            endMonth = customDate.getMonth() + 1;
+            endYear = customDate.getFullYear();
+            if (endMonth > 11) {
+                endMonth = 0;
+                endYear++;
+            }
+        } else {
+            startMonth = customDate.getMonth() - 1;
+            startYear = customDate.getFullYear();
+            if (startMonth < 0) {
+                startMonth = 11;
+                startYear--;
+            }
+            endMonth = customDate.getMonth();
+            endYear = customDate.getFullYear();
+        }
+        
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const startMonthName = monthNames[startMonth];
+        const endMonthName = monthNames[endMonth];
+        
+        let periodStr = (startYear === endYear) ? `${startMonthName} - ${endMonthName} ${startYear}` : `${startMonthName} ${startYear} - ${endMonthName} ${endYear}`;
+        
+        return {
+            start: new Date(startYear, startMonth, 26),
+            end: new Date(endYear, endMonth, 25),
+            display: periodStr
+        };
+    }
+
+    function isInPayrollPeriod(dateStr, period) {
+        const recordDate = parseLocalDate(dateStr);
+        const r = new Date(recordDate.getFullYear(), recordDate.getMonth(), recordDate.getDate());
+        const s = new Date(period.start.getFullYear(), period.start.getMonth(), period.start.getDate());
+        const e = new Date(period.end.getFullYear(), period.end.getMonth(), period.end.getDate());
+        return r >= s && r <= e;
+    }
+
+    function updatePayrollPeriodTitle() {
+        const period = getPayrollPeriod();
+        document.getElementById('payroll-period-title').innerText = `လစာတွက်ချက်မှုအကျဉ်းချုပ် (${period.display})`;
+    }
+
+    function getPeriodKey(dateInput) {
+        let y, m, d;
+        if (typeof dateInput === 'string' && dateInput.includes('-')) {
+            [y, m, d] = dateInput.split('-').map(Number);
+            m = m - 1;
+        } else {
+            const date = new Date(dateInput);
+            y = date.getFullYear();
+            m = date.getMonth();
+            d = date.getDate();
+        }
+        if (d >= 26) {
+            return `${y}-${String(m + 1).padStart(2, '0')}`;
+        } else {
+            let prevM = m - 1;
+            let prevY = y;
+            if (prevM < 0) { prevM = 11; prevY--; }
+            return `${prevY}-${String(prevM + 1).padStart(2, '0')}`;
+        }
+    }
+
+    function getPrevPeriodKey(key) {
+        const [y, m] = key.split('-').map(Number);
+        let prevM = m - 1;
+        let prevY = y;
+        if (prevM < 1) { prevM = 12; prevY--; }
+        return `${prevY}-${String(prevM).padStart(2, '0')}`;
+    }
+
+    // ===== MONTHLY CYCLE MANAGEMENT (v0.0.0.31) =====
+    // Cycle: 26th of current month -> 25th of next month
+    // Auto-detects new cycle on app load and resets dashboard view
+    const CYCLE_STATE_KEY = 'myot_cycle_state';
+
+    function getCycleState() {
+        try {
+            return JSON.parse(localStorage.getItem(CYCLE_STATE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveCycleState(state) {
+        localStorage.setItem(CYCLE_STATE_KEY, JSON.stringify(state));
+    }
+
+    function initCycle() {
+        const state = getCycleState();
+        const now = new Date();
+        const currentCycleKey = getPeriodKey(now);
+        const currentPeriod = getPayrollPeriod();
+
+        // Detect cycle transition: if last known cycle differs from current, it's a new cycle
+        if (state.lastCycleKey && state.lastCycleKey !== currentCycleKey) {
+            // New cycle detected: reset dashboard filter to show current (new) cycle
+            currentFilterPeriod = null;
+            const monthFilterText = document.getElementById('monthFilterText');
+            if (monthFilterText) monthFilterText.innerText = "လက်ရှိလစာတွက် ကာလ";
+        }
+
+        // Persist current cycle info for next visit
+        state.lastCycleKey = currentCycleKey;
+        state.lastCycleStart = currentPeriod.start.toISOString().split('T')[0];
+        state.lastCycleEnd = currentPeriod.end.toISOString().split('T')[0];
+        state.lastVisit = now.toISOString();
+        saveCycleState(state);
+    }
+
+    // Attendance Bonus Calculation (Auto-increment, Reset & Max Cap)
+    // Logic: Start at 300, +100 per perfect month, max 500
+    // AL (Annual Leave) does NOT break streak
+    // SL (Sick Leave), PL (Personal Leave), AB (Absent) break streak → 0 for that month
+    // After a 0 month, reset to 300 on next perfect month
+    function calculateAttendanceBonus(currentPeriod, useDropdownOverride = true) {
+        // Build period map from all records
+        const periodMap = {};
+        records.forEach(r => {
+            const key = getPeriodKey(r.date);
+            if (!periodMap[key]) periodMap[key] = { hasDisqualifyingLeave: false, hasRecords: false };
+            periodMap[key].hasRecords = true;
+            // SL, PL, AB break the attendance bonus (AL is OK - preserves bonus)
+            if (r.status === 'leave' && (r.leaveType === 'SL' || r.leaveType === 'PL' || r.leaveType === 'AB')) {
+                periodMap[key].hasDisqualifyingLeave = true;
+            }
+        });
+
+        const currentKey = getPeriodKey(currentPeriod.start);
+
+        // If current month has SL/PL/AB → bonus = 0 for this month
+        if (periodMap[currentKey] && periodMap[currentKey].hasDisqualifyingLeave) {
+            return 0;
+        }
+
+        // Count consecutive perfect months (no SL/PL/AB; AL is allowed)
+        let streak = 0;
+        let checkKey = currentKey;
+
+        while (true) {
+            if (periodMap[checkKey]) {
+                if (periodMap[checkKey].hasDisqualifyingLeave) {
+                    break; // Streak broken by SL/PL/AB in a previous month
+                } else {
+                    streak++; // Perfect month (no SL/PL/AB)
+                }
+            } else {
+                // No records for this month
+                if (streak > 0) {
+                    streak++; // Assume perfect if streak is ongoing
+                } else {
+                    streak = 1; // First month default
+                }
+            }
+            checkKey = getPrevPeriodKey(checkKey);
+            if (streak >= 3) break; // Cap streak check at 3 (500 max)
+        }
+
+        // Auto-incremented bonus: streak 1 = 300, streak 2 = 400, streak 3+ = 500
+        let autoCalculatedRate = 300;
+        if (streak === 2) autoCalculatedRate = 400;
+        else if (streak >= 3) autoCalculatedRate = 500;
+
+        // For current system period, allow manual override via dropdown
+        if (useDropdownOverride) {
+            const currentSystemPeriod = getPayrollPeriod();
+            const isCurrentPeriod = currentPeriod.start.getTime() === currentSystemPeriod.start.getTime();
+
+            if (isCurrentPeriod) {
+                const dropdownValue = parseFloat(document.getElementById('sAttendance').value) || 300;
+                return Math.min(dropdownValue, 500);
+            }
+        }
+
+        return autoCalculatedRate;
+    }
+
+    function selectShift(type) {
+        document.getElementById('lbl-shift-day').classList.remove('active');
+        document.getElementById('lbl-shift-night').classList.remove('active');
+        document.querySelector(`input[name="shiftType"][value="${type}"]`).checked = true;
+        if(type === 'day') {
+            document.getElementById('lbl-shift-day').classList.add('active');
+            document.getElementById('sNight').style.display = 'none';
+        } else {
+            document.getElementById('lbl-shift-night').classList.add('active');
+            document.getElementById('sNight').style.display = 'block';
+        }
+        updateDashboard(currentFilterPeriod);
+    }
+
+    function loadRates() {
+        const rates = JSON.parse(localStorage.getItem('rates'));
+        if (rates) {
+            document.getElementById('sDaily').value = rates.d || '';
+            document.getElementById('sOT1').value = rates.o1 || '';
+            document.getElementById('sOT15').value = rates.o15 || '';
+            document.getElementById('sOT2').value = rates.o2 || '';
+            document.getElementById('sOT3').value = rates.o3 || '';
+            document.getElementById('sMeal').value = rates.m || '';
+            document.getElementById('sOTMeal').value = rates.om || '';
+            document.getElementById('sNight').value = rates.n || '';
+            document.getElementById('sAttendance').value = rates.a || '300';
+            document.getElementById('sDorm').value = rates.dr || '';
+            document.getElementById('sDeduct').value = rates.dd || '';
+            document.getElementById('sSSCap').value = rates.ssCap || '';
+            // Night shift is no longer auto-selected on load - Day Shift is always default
+            // User must manually select Night Shift when adding records
+        }
+    }
+
+    function saveRates() {
+        const rates = {
+            d: parseFloat(document.getElementById('sDaily').value) || 380,
+            o1: parseFloat(document.getElementById('sOT1').value) || 47.50,
+            o15: parseFloat(document.getElementById('sOT15').value) || 71.25,
+            o2: parseFloat(document.getElementById('sOT2').value) || 95.00,
+            o3: parseFloat(document.getElementById('sOT3').value) || 142.50,
+            m: parseFloat(document.getElementById('sMeal').value) || 35,
+            om: parseFloat(document.getElementById('sOTMeal').value) || 20,
+            n: parseFloat(document.getElementById('sNight').value) || 60,
+            a: parseFloat(document.getElementById('sAttendance').value) || 300,
+            dr: parseFloat(document.getElementById('sDorm').value) || 800,
+            dd: parseFloat(document.getElementById('sDeduct').value) || 5,
+            ssCap: parseFloat(document.getElementById('sSSCap').value) || 15000
+        };
+        localStorage.setItem('rates', JSON.stringify(rates));
+        updateDashboard(currentFilterPeriod);
+    }
+
+    function saveRatesSilent() {
+        const rates = {
+            d: parseFloat(document.getElementById('sDaily').value) || 380,
+            o1: parseFloat(document.getElementById('sOT1').value) || 47.50,
+            o15: parseFloat(document.getElementById('sOT15').value) || 71.25,
+            o2: parseFloat(document.getElementById('sOT2').value) || 95.00,
+            o3: parseFloat(document.getElementById('sOT3').value) || 142.50,
+            m: parseFloat(document.getElementById('sMeal').value) || 35,
+            om: parseFloat(document.getElementById('sOTMeal').value) || 20,
+            n: parseFloat(document.getElementById('sNight').value) || 60,
+            a: parseFloat(document.getElementById('sAttendance').value) || 300,
+            dr: parseFloat(document.getElementById('sDorm').value) || 800,
+            dd: parseFloat(document.getElementById('sDeduct').value) || 5,
+            ssCap: parseFloat(document.getElementById('sSSCap').value) || 15000
+        };
+        localStorage.setItem('rates', JSON.stringify(rates));
+    }
+
+    // Auto-sync attendance rate dropdown with calculated value on app load
+    function syncAttendanceRateToDropdown() {
+        const currentPeriod = getPayrollPeriod();
+        // Get pure auto-calculated value (no dropdown override)
+        const autoCalculatedRate = calculateAttendanceBonus(currentPeriod, false);
+
+        // Only sync if calculated rate is positive (valid options: 300, 400, 500)
+        if (autoCalculatedRate > 0) {
+            const sAttendanceEl = document.getElementById('sAttendance');
+            const currentValue = parseFloat(sAttendanceEl.value) || 300;
+
+            if (currentValue !== autoCalculatedRate) {
+                sAttendanceEl.value = autoCalculatedRate;
+                saveRatesSilent();
+            }
+        }
+    }
+
+    // ===== TPV GROUP WEEK NUMBERING (2026 Calendar) =====
+    // Week 1: Jan 1-4 (4 days, starts Thursday)
+    // Week 2+: Monday-based 7-day weeks
+    // Based on TPV Group Thailand 2026 Calendar
+    function getWeekNumber(date) {
+        const yearStart = new Date(date.getFullYear(), 0, 1);
+        const dayOfYear = Math.floor((date - yearStart) / 86400000);
+        if (dayOfYear < 4) return 1;
+        const remainingDays = dayOfYear - 4;
+        return 2 + Math.floor(remainingDays / 7);
+    }
+
+
+
+    function updateWeekDisplay() {
+        const displayDiv = document.getElementById('week-list-display');
+        let html = '';
+
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentWeek = getWeekNumber(now);
+
+        // Find the maximum week number from records (in current year)
+        let maxRecordWeek = 0;
+        records.forEach(r => {
+            const rDate = parseLocalDate(r.date);
+            if (rDate.getFullYear() === currentYear) {
+                const weekNum = getWeekNumber(rDate);
+                if (weekNum > maxRecordWeek) maxRecordWeek = weekNum;
+            }
+        });
+
+        // The rolling window anchor: max of current calendar week and any record week
+        let maxWeek = Math.max(currentWeek, maxRecordWeek);
+
+        // 3-week rolling window: always show exactly 3 consecutive weeks
+        // anchored at maxWeek, dropping the oldest when a new week arrives
+        // [maxWeek-2, maxWeek-1, maxWeek]
+        const weeksToShow = [];
+        for (let i = 2; i >= 0; i--) {
+            const w = maxWeek - i;
+            if (w >= 1) weeksToShow.push(w);
+        }
+
+        // Pad with subsequent weeks if we somehow have fewer than 3
+        while (weeksToShow.length < 3) {
+            const nextWeek = (weeksToShow[weeksToShow.length - 1] || 0) + 1;
+            weeksToShow.push(nextWeek);
+        }
+
+        weeksToShow.forEach(weekNum => {
+            let weekOT = records.filter(r => {
+                let rDate = parseLocalDate(r.date);
+                let isWorkingDay = (r.status === 'normal') ||
+                                   (r.status === 'weekend' && r.isWorking === true);
+                return rDate.getFullYear() === currentYear &&
+                       getWeekNumber(rDate) === weekNum && isWorkingDay && r.hours > 0;
+            }).reduce((sum, r) => sum + r.hours, 0);
+
+            let weekLabel = `Week (WK ${weekNum})`;
+            html += `<div class="upcoming-weeks-row" onclick="filterByWeek(${weekNum})">
+                        <span class="week-name">${weekLabel}</span>
+                        <span class="week-hours">${weekOT.toFixed(1)} hrs</span>
+                     </div>`;
+        });
+
+        displayDiv.innerHTML = html;
+    }
+
+    function updateDashboard(customPeriod) {
+        sortRecords();
+        const period = customPeriod || currentFilterPeriod || getPayrollPeriod();
+        let periodRecords = records.filter(r => isInPayrollPeriod(r.date, period));
+        
+        let n = 0, w = 0, h = 0, l = 0;
+        let paidLeaveDays = 0; // Days on leave that get paid daily wage (AL and SL)
+        let paidHolidayDays = 0; // All holiday records that get paid daily wage
+        let companyHolidayDays = 0; // Holidays between Friday(5) and Monday(1) only
+        let totOT = 0, normOT = 0, weekOT = 0;
+        let mealNormalCount = 0, mealOTCount = 0, nightShiftCount = 0;
+        let ot1Hours = 0, ot15Hours = 0, ot2Hours = 0, ot3Hours = 0;
+        
+        periodRecords.forEach(r => {
+            if(r.status === 'normal') { 
+                n++; 
+                normOT += r.hours; 
+                mealNormalCount++;
+                if(r.hours > 0) mealOTCount++;
+                if(r.shift === 'night') nightShiftCount++;
+                ot15Hours += r.hours; 
+            }
+            else if(r.status === 'weekend') { 
+                if(r.isWorking === true) { 
+                    w++; 
+                    weekOT += r.hours;
+                    mealNormalCount++; 
+                    if(r.hours > 8) mealOTCount++; 
+                    if(r.shift === 'night') nightShiftCount++;
+                    let weekendBase = Math.min(r.hours, 8);
+                    let weekendExtra = Math.max(0, r.hours - 8);
+                    ot2Hours += weekendBase;
+                    ot3Hours += weekendExtra;
+                }
+                else { h++; } 
+            }
+            else if(r.status === 'holiday') {
+                const __dow = getDayOfWeek(r.date);
+                // Exclude Saturday(6) and Sunday(0) - they are regular weekends, not holidays
+                if(__dow !== 6 && __dow !== 0) {
+                    h++;
+                    paidHolidayDays++;
+                    // Company/government holidays: only Friday(5) and Monday(1)
+                    if(__dow === 5 || __dow === 1) companyHolidayDays++;
+                }
+                if(r.shift === 'night') nightShiftCount++;
+            }
+            else if(r.status === 'leave') { 
+                l++; 
+                // AL and SL earn 1-day daily wage
+                if (r.leaveType === 'AL' || r.leaveType === 'SL' || r.leaveType === 'PL' || !r.leaveType) {
+                    paidLeaveDays++;
+                }
+            }
+        });
+
+        // Update title with filtered period
+        document.getElementById('payroll-period-title').innerText = `လစာတွက်ချက်မှုအကျဉ်းချုပ် (${period.display})`;
+        const rates = JSON.parse(localStorage.getItem('rates')) || { 
+            d: 380, o1: 47.50, o15: 71.25, o2: 95.00, o3: 142.50, 
+            m: 35, om: 20, n: 60, a: 300, dr: 800, dd: 5, ssCap: 15000 
+        };
+        // Night pay is now ALWAYS calculated based on actual records, not the selected shift type
+        const hasNightRecords = nightShiftCount > 0;
+        
+        document.getElementById('row-night').style.display = hasNightRecords ? 'table-row' : 'none';
+        document.getElementById('count-normal').innerText = n + ' d';
+        document.getElementById('count-weekend').innerText = w + ' d';
+        document.getElementById('count-holiday').innerText = h + ' d';
+        document.getElementById('count-leave').innerText = l + ' d';
+        document.getElementById('count-company-holiday').innerText = companyHolidayDays + ' d';
+        document.getElementById('val-normal-ot').innerText = normOT.toFixed(1) + ' hrs';
+        document.getElementById('val-weekend-ot').innerText = weekOT.toFixed(1) + ' hrs';
+        let periodTotalOT = normOT + weekOT;
+        document.getElementById('total-ot').innerText = periodTotalOT.toFixed(1);
+
+        // 1. Daily wage (Includes worked days + paid leave days)
+        let finalPaidDays = n + paidLeaveDays + paidHolidayDays;
+        document.getElementById('p-normal').innerText = finalPaidDays;
+        document.getElementById('r-daily').innerText = rates.d.toFixed(2);
+        let tDaily = finalPaidDays * rates.d;
+        document.getElementById('t-daily').innerText = tDaily.toFixed(2) + " ฿";
+
+        // 2. OT 1.0x
+        const baseHourlyRate = rates.d / 8;
+        document.getElementById('p-ot1').innerText = "0";
+        document.getElementById('r-ot1').innerText = baseHourlyRate.toFixed(2);
+        document.getElementById('t-ot1').innerText = "0.00 ฿";
+        let tOT1 = 0;
+        
+        // 3-5. OT 1.5x, 2x, 3x
+        let tOT15 = ot15Hours * rates.o15;
+        let tOT2 = ot2Hours * rates.o2;
+        let tOT3 = ot3Hours * rates.o3;
+        document.getElementById('p-ot15').innerText = ot15Hours.toFixed(1);
+        document.getElementById('r-ot15').innerText = rates.o15.toFixed(2);
+        document.getElementById('t-ot15').innerText = tOT15.toFixed(2) + " ฿";
+        document.getElementById('p-ot2').innerText = ot2Hours.toFixed(1);
+        document.getElementById('r-ot2').innerText = rates.o2.toFixed(2);
+        document.getElementById('t-ot2').innerText = tOT2.toFixed(2) + " ฿";
+        document.getElementById('p-ot3').innerText = ot3Hours.toFixed(1);
+        document.getElementById('r-ot3').innerText = rates.o3.toFixed(2);
+        document.getElementById('t-ot3').innerText = tOT3.toFixed(2) + " ฿";
+
+        // 6. Night shift - ALWAYS calculated from actual records
+        let tNight = 0;
+        document.getElementById('p-night').innerText = nightShiftCount;
+        document.getElementById('r-night').innerText = rates.n.toFixed(2);
+        if (hasNightRecords) {
+            tNight = nightShiftCount * rates.n;
+        }
+        document.getElementById('t-night').innerText = tNight.toFixed(2) + " ฿";
+
+        // 7-8. Meal allowances
+        document.getElementById('p-meal-normal').innerText = mealNormalCount;
+        document.getElementById('r-meal-normal').innerText = rates.m.toFixed(2);
+        let tMealNormal = mealNormalCount * rates.m;
+        document.getElementById('t-meal-normal').innerText = tMealNormal.toFixed(2) + " ฿";
+
+        document.getElementById('p-meal-ot').innerText = mealOTCount;
+        document.getElementById('r-meal-ot').innerText = rates.om.toFixed(2);
+        let tMealOT = mealOTCount * rates.om;
+        document.getElementById('t-meal-ot').innerText = tMealOT.toFixed(2) + " ฿";
+
+        // 9. Attendance bonus
+        let attendanceBonus = calculateAttendanceBonus(period);
+        document.getElementById('p-attendance').innerText = attendanceBonus > 0 ? '1' : '0';
+        document.getElementById('r-attendance').innerText = attendanceBonus.toFixed(2);
+        let tAttendance = attendanceBonus;
+        document.getElementById('t-attendance').innerText = tAttendance.toFixed(2) + " ฿";
+
+        // 10. Dormitory
+        document.getElementById('p-dorm').innerText = 1;
+        document.getElementById('r-dorm').innerText = rates.dr.toFixed(2);
+        let tDorm = rates.dr;
+        document.getElementById('t-dorm').innerText = tDorm.toFixed(2) + " ฿";
+
+        // Grand totals
+        let grandTotal = tDaily + tOT1 + tOT15 + tOT2 + tOT3 + tNight + tMealNormal + tMealOT + tAttendance + tDorm;
+        
+        // Social Security Calculation (SUSPENDED - output locked to 0)
+        // Formula preserved but not active. Resume by replacing the next 3 lines
+        let ssoWageBase = 0; // LOCKED: was: tDaily + tOT15 + tOT2 + tOT3 + tMealNormal + tMealOT + tNight + tAttendance
+        let capAmount = rates.ssCap || 15000;
+        let totalDeduct = 0.00; // LOCKED: was: Math.min(ssoWageBase, capAmount) * ((rates.dd || 5) / 100)
+        let netTotal = grandTotal; // No deductions applied
+
+        document.getElementById('grand-total').innerText = grandTotal.toFixed(2) + " ฿";
+        document.getElementById('total-deduct').innerText = "0.00 ฿";
+        document.getElementById('t-deduct').innerText = "0.00 ฿";
+        document.getElementById('net-total').innerText = grandTotal.toFixed(2) + " ฿"; 
+    }
+
+    function filterByStatus(statusType) {
+        const period = getPayrollPeriod();
+        let filtered;
+        if (statusType === 'weekend') {
+            // Only show working Saturday/Sunday (isWorking === true), extracted from records
+            filtered = records.filter(r => r.status === 'weekend' && r.isWorking === true && isInPayrollPeriod(r.date, period));
+        } else if (statusType === 'holiday') {
+            // Include both holiday records AND weekend off days (isWorking === false)
+            filtered = records.filter(r => (r.status === 'holiday' || (r.status === 'weekend' && r.isWorking !== true)) && isInPayrollPeriod(r.date, period));
+        } else {
+            filtered = records.filter(r => r.status === statusType && isInPayrollPeriod(r.date, period));
+        }
+        renderHistory(filtered);
+        switchTab('tab-history', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    function filterByWeek(weekNum) {
+        let filtered = records.filter(r => getWeekNumber(parseLocalDate(r.date)) === weekNum);
+        renderHistory(filtered);
+        switchTab('tab-history', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    function filterByOTType(type) {
+        const period = getPayrollPeriod();
+        let filtered = records.filter(r => {
+            if (!isInPayrollPeriod(r.date, period)) return false;
+            if (type === 'normal') return r.status === 'normal' && r.hours > 0;
+            if (type === 'weekend') return r.status === 'weekend' && r.isWorking === true;
+            return false;
+        });
+        renderHistory(filtered);
+        switchTab('tab-history', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    function filterByCompanyHoliday() {
+        const period = getPayrollPeriod();
+        // Company/government holidays: only holidays falling on Friday(5) or Monday(1)
+        // Saturday(6) and Sunday(0) are regular weekends, not company holidays
+        let filtered = records.filter(r => {
+            if (r.status !== 'holiday') return false;
+            if (!isInPayrollPeriod(r.date, period)) return false;
+            const dow = getDayOfWeek(r.date);
+            return dow === 5 || dow === 1; // Fri, Mon only
+        });
+        renderHistory(filtered);
+        switchTab('tab-history', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    function renderHistory(dataList = records) {
+        // Enforce chronological sorting of displayed items
+        dataList.sort((a, b) => b.date.localeCompare(a.date));
+
+        const list = document.getElementById('historyList');
+        list.innerHTML = '';
+        dataList.forEach((r, index) => {
+            let historyDesc = "";
+            let shiftBadge = (r.shift === 'night') ? `<span style='color:#38bdf8; font-weight:600;'>[🌙 Night]</span>` : `<span style='color:#facc15; font-weight:600;'>[☀️ Day]</span>`;
+            
+            if (r.status === 'leave') {
+                let lType = r.leaveType || 'AL';
+                historyDesc = `<span style='font-size:10px; color:#9ca3af;'>အလုပ်ပျက်ရက် (${lType})</span>`;
+            }
+            else if (r.status === 'holiday') historyDesc = `<span style='font-size:10px; color:#9ca3af;'>ပိတ်ရက်</span>`;
+            else if (r.status === 'weekend') {
+                let sub = r.isWorking === true ? `<span style='font-size:10px; color:#9ca3af;'>(အလုပ်ဆင်းသည်)</span>` : `<span style='font-size:10px; color:#9ca3af;'>(အားလပ်ရက်)</span>`;
+                historyDesc = `${shiftBadge} စနေ/တနင်္ဂနွေ ${sub} ${r.isWorking === true ? '(' + r.hours + ' hrs)' : ''}`;
+            } else historyDesc = `${shiftBadge} ရိုးရိုးအလုပ်ဆင်းရက် (${r.hours} hrs)`;
+
+            const div = document.createElement('div');
+            div.className = 'record-item';
+            div.dataset.date = r.date;
+
+            const dow = getDayOfWeek(r.date);
+            if (dow === 6) div.classList.add('saturday');
+            else if (dow === 0) div.classList.add('sunday');
+
+            div.onclick = () => openRecordDetail(r.date);
+            div.innerHTML = `
+                <div class="record-info"><div>${formatDateShort(r.date)}</div><div style="font-size:12px">${historyDesc}</div></div>
+                <button class="btn-delete" onclick="event.stopPropagation(); itemToDelete=this; document.getElementById('confirmModal').classList.add('active')">ဖျက်</button>`;
+            list.appendChild(div);
+        });
+    }
+
+    function openRecordDetail(recordId) {
+        // Find record by date (date is the unique identifier)
+        const r = records.find(rec => rec.date === recordId);
+        if (!r) return;
+
+        const rates = JSON.parse(localStorage.getItem('rates')) || {
+            d: 380, o1: 47.50, o15: 71.25, o2: 95.00, o3: 142.50,
+            m: 35, om: 20, n: 60, a: 300, dr: 800, dd: 5, ssCap: 15000
+        };
+
+        // Get day of week name in Burmese
+        const dowNames = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+        const dow = getDayOfWeek(r.date);
+        const dowName = (dow >= 0 && dow <= 6) ? dowNames[dow] : '';
+
+        let typeText = "ရိုးရိုးအလုပ်ဆင်းရက်";
+        if (r.status === 'weekend') {
+            typeText = r.isWorking === true ? "စနေ/တနင်္ဂနွေ (အလုပ်ဆင်းသည်)" : "စနေ/တနင်္ဂနွေ (အားလပ်ရက်)";
+        } else if (r.status === 'holiday') {
+            typeText = "ပိတ်ရက်";
+        } else if (r.status === 'leave') {
+            typeText = `အလုပ်ပျက်ရက် (${r.leaveType || 'AL'})`;
+        }
+
+        let shiftText = r.shift === 'night' ? "[🌙 ညဆိုင်း]" : "[☀️ နေ့ဆိုင်း]";
+        let singleDailyIncome = 0;
+        let otHoursCalc = 0;
+
+        if (r.status === 'normal' || r.status === 'holiday' || (r.status === 'weekend' && r.isWorking === true) || (r.status === 'leave' && (r.leaveType === 'AL' || r.leaveType === 'SL' || r.leaveType === 'PL'))) {
+            singleDailyIncome = parseFloat(rates.d) || 0;
+        }
+
+        if (r.status === 'weekend' && r.isWorking === true) {
+            otHoursCalc = r.hours;
+        } else if (r.status === 'normal') {
+            otHoursCalc = r.hours;
+        }
+
+        let otPay = 0;
+        if (r.status === 'weekend' && r.isWorking === true) {
+            let weekendBase = Math.min(r.hours, 8);
+            let weekendExtra = Math.max(0, r.hours - 8);
+            otPay = (weekendBase * rates.o2) + (weekendExtra * rates.o3);
+        } else if (r.status === 'normal' && otHoursCalc > 0) {
+            otPay = otHoursCalc * rates.o15;
+        }
+
+        let normalMealPay = (r.status === 'normal' || (r.status === 'weekend' && r.isWorking === true)) ? (parseFloat(rates.m) || 0) : 0;
+        let otMealPay = (otHoursCalc > 0) ? (parseFloat(rates.om) || 0) : 0;
+        let nightPay = (r.shift === 'night' && (r.status === 'normal' || (r.status === 'weekend' && r.isWorking === true))) ? (parseFloat(rates.n) || 0) : 0;
+
+        let dayTotalSum = singleDailyIncome + otPay + normalMealPay + otMealPay + nightPay;
+
+        document.getElementById('mdTitleDate').innerText = formatDateShort(r.date) + ' ' + dowName;
+        document.getElementById('mdTypeShift').innerHTML = `<span style="font-size:11px;">${shiftText}</span><br>${typeText}`;
+        document.getElementById('mdOTPay').innerText = `${otPay.toFixed(2)} ฿`;
+        document.getElementById('mdDailyRate').innerText = `${singleDailyIncome.toFixed(2)} ฿`;
+        document.getElementById('mdMealNormal').innerText = `${normalMealPay.toFixed(2)} ฿`;
+        document.getElementById('mdMealOT').innerText = `${otMealPay.toFixed(2)} ฿`;
+        document.getElementById('mdNightTotal').innerText = `${nightPay.toFixed(2)} ฿`;
+        document.getElementById('mdDayGrandTotal').innerText = `${dayTotalSum.toFixed(2)} ฿`;
+
+        document.getElementById('mdNightRow').style.display = (r.shift === 'night' && (r.status === 'normal' || r.status === 'holiday' || (r.status === 'weekend' && r.isWorking === true))) ? 'flex' : 'none';
+        document.getElementById('detailModal').classList.add('active');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+
+    function closeRecordDetail() {
+        document.getElementById('detailModal').classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+
+    function handleDetailOverlayClick(event) {
+        // Close only if clicking the overlay background (not the modal box)
+        if (event.target === document.getElementById('detailModal')) {
+            closeRecordDetail();
+        }
+    }
+
+    // ESC key handler to close detail modal
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && document.getElementById('detailModal').classList.contains('active')) {
+            closeRecordDetail();
+        }
+    });
+
+    function switchTab(id, el) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if(el) el.classList.add('active');
+        if(id === 'tab-dashboard') {
+            updateDashboard(currentFilterPeriod);
+            updateWeekDisplay();
+        }
+    }
+
+    function showAlert(msg) {
+        document.getElementById('alertMessage').innerText = msg;
+        document.getElementById('alertModal').classList.add('active');
+    }
+    function showWhatsNew() {
+        document.getElementById('whatsNewModal').classList.add('active');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // ===== CUSTOM STATUS DROPDOWN FUNCTIONS =====
+    const statusConfig = {
+        normal:   { icon: '💼', color: 'rgba(16,185,129,0.2)',  textColor: '#10b981', label: 'ရိုးရိုးအလုပ်ဆင်းရက်', sub: 'ပုံမှန် လုပ်ငန်းရက်' },
+        weekend:  { icon: '📅', color: 'rgba(245,158,11,0.2)',  textColor: '#f59e0b', label: 'စနေ / တနင်္ဂနွေ', sub: 'အလုပ်ဆင်း / အားလပ်ရက် ရွေးချယ်ရန်' },
+        holiday:  { icon: '🎉', color: 'rgba(139,92,246,0.2)',  textColor: '#a78bfa', label: 'ပိတ်ရက်', sub: 'Company/အစိုးရ ပိတ်ရက် (+1 နေ့စားခ)' },
+        leave:    { icon: '🏖️', color: 'rgba(239,68,68,0.2)',   textColor: '#ef4444', label: 'အလုပ်ပျက်ရက် (Leave)', sub: 'AL / SL / PL ရွေးချယ်ရန်' }
+    };
+
+    function toggleStatusDropdown() {
+        const menu = document.getElementById('dropdownMenu');
+        const trigger = document.querySelector('.dropdown-trigger');
+        menu.classList.toggle('open');
+        trigger.classList.toggle('active');
+    }
+
+    function closeStatusDropdown() {
+        document.getElementById('dropdownMenu').classList.remove('open');
+        document.querySelector('.dropdown-trigger').classList.remove('active');
+    }
+
+    function selectStatus(value) {
+        const hiddenSelect = document.getElementById('recordStatus');
+        const cfg = statusConfig[value];
+        if (!cfg) return;
+
+        // Update hidden select
+        hiddenSelect.value = value;
+
+        // Update trigger display
+        document.getElementById('dropdownSelected').innerHTML = 
+            '<span class="status-icon" style="background:' + cfg.color + ';color:' + cfg.textColor + ';">' + cfg.icon + '</span>' +
+            '<span class="status-text">' + cfg.label + '</span>';
+
+        // Update active state in menu
+        document.querySelectorAll('.dropdown-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.value === value);
+        });
+
+        closeStatusDropdown();
+
+        // Call the original onchange handler
+        checkWeekend();
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const dd = document.getElementById('customStatusDropdown');
+        if (dd && !dd.contains(e.target)) {
+            closeStatusDropdown();
+        }
+    });
+
+    // ===== CUSTOM LEAVE TYPE DROPDOWN FUNCTIONS =====
+    const leaveTypeConfig = {
+        AL: { icon: '✈️', color: 'rgba(16,185,129,0.2)',  textColor: '#10b981', label: 'AL - Annual Leave' },
+        SL: { icon: '🤒', color: 'rgba(245,158,11,0.2)',  textColor: '#f59e0b', label: 'SL - Sick Leave' },
+        PL: { icon: '🏡', color: 'rgba(139,92,246,0.2)',  textColor: '#a78bfa', label: 'PL - Personal Leave' },
+        AB: { icon: '🏖️', color: 'rgba(239,68,68,0.2)',   textColor: '#ef4444', label: 'AB - Absent' }
+    };
+
+    function toggleLeaveDropdown() {
+        const menu = document.getElementById('leaveDropdownMenu');
+        const trigger = document.querySelector('#customLeaveDropdown .dropdown-trigger');
+        menu.classList.toggle('open');
+        trigger.classList.toggle('active');
+    }
+
+    function closeLeaveDropdown() {
+        const menu = document.getElementById('leaveDropdownMenu');
+        const trigger = document.querySelector('#customLeaveDropdown .dropdown-trigger');
+        if (menu) menu.classList.remove('open');
+        if (trigger) trigger.classList.remove('active');
+    }
+
+    function selectLeaveType(value) {
+        const hiddenSelect = document.getElementById('leaveType');
+        const cfg = leaveTypeConfig[value];
+        if (!cfg || !hiddenSelect) return;
+
+        hiddenSelect.value = value;
+
+        const selectedEl = document.getElementById('leaveDropdownSelected');
+        if (selectedEl) {
+            selectedEl.innerHTML = 
+                '<span class="status-icon" style="background:' + cfg.color + ';color:' + cfg.textColor + ';">' + cfg.icon + '</span>' +
+                '<span class="status-text">' + cfg.label + '</span>';
+        }
+
+        document.querySelectorAll('#customLeaveDropdown .dropdown-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.value === value);
+        });
+
+        closeLeaveDropdown();
+    }
+
+    function syncLeaveDropdownToSelect() {
+        const val = document.getElementById('leaveType').value;
+        if (val && leaveTypeConfig[val]) {
+            selectLeaveType(val);
+        }
+    }
+
+    // Close leave dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const dd = document.getElementById('customLeaveDropdown');
+        if (dd && !dd.contains(e.target)) {
+            closeLeaveDropdown();
+        }
+    });
+
+    // ===== MONTH FILTER FUNCTIONS =====
+    let currentFilterPeriod = null;
+
+    function getPayrollPeriodForMonth(year, month) {
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const start = new Date(year, month, 26);
+        const end = new Date(year, month + 1, 25);
+        const startName = monthNames[start.getMonth()];
+        const endName = monthNames[end.getMonth()];
+        let periodStr = (start.getFullYear() === end.getFullYear())
+            ? `${startName} - ${endName} ${start.getFullYear()}`
+            : `${startName} ${start.getFullYear()} - ${endName} ${end.getFullYear()}`;
+        return { start: start, end: end, display: periodStr };
+    }
+
+    function toggleMonthFilter() {
+        const menu = document.getElementById('monthFilterMenu');
+        const trigger = document.querySelector('#monthFilterDropdown .dropdown-trigger');
+        menu.classList.toggle('open');
+        trigger.classList.toggle('active');
+        if (menu.classList.contains('open')) renderMonthFilterOptions();
+    }
+
+    function closeMonthFilter() {
+        const menu = document.getElementById('monthFilterMenu');
+        const trigger = document.querySelector('#monthFilterDropdown .dropdown-trigger');
+        if (menu) menu.classList.remove('open');
+        if (trigger) trigger.classList.remove('active');
+    }
+
+    function selectMonthFilter(year, month) {
+        currentFilterPeriod = getPayrollPeriodForMonth(year, month);
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const label = monthNames[month] + " - " + monthNames[(month + 1) % 12] + " " + year;
+        document.getElementById('monthFilterText').innerText = label;
+        updateDashboard(currentFilterPeriod);
+        closeMonthFilter();
+    }
+
+    function selectCurrentMonth() {
+        currentFilterPeriod = null;
+        document.getElementById('monthFilterText').innerText = "လက်ရှိလစာတွက် ကာလ";
+        updateDashboard();
+        closeMonthFilter();
+    }
+
+    function renderMonthFilterOptions() {
+        const menu = document.getElementById('monthFilterMenu');
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+                            "July", "August", "September", "October", "November", "December"];
+
+        // Collect unique year-month keys from records
+        const periodSet = new Set();
+        records.forEach(r => {
+            const d = parseLocalDate(r.date);
+            const day = d.getDate();
+            let pMonth, pYear;
+            if (day >= 26) {
+                pMonth = d.getMonth();
+                pYear = d.getFullYear();
+            } else {
+                pMonth = d.getMonth() - 1;
+                pYear = d.getFullYear();
+                if (pMonth < 0) { pMonth = 11; pYear--; }
+            }
+            periodSet.add(`${pYear}-${pMonth}`);
+        });
+
+        // Also add current period
+        const now = new Date();
+        const currDay = now.getDate();
+        let currMonth, currYear;
+        if (currDay >= 26) {
+            currMonth = now.getMonth();
+            currYear = now.getFullYear();
+        } else {
+            currMonth = now.getMonth() - 1;
+            currYear = now.getFullYear();
+            if (currMonth < 0) { currMonth = 11; currYear--; }
+        }
+        periodSet.add(`${currYear}-${currMonth}`);
+
+        // Sort descending (newest first)
+        const sorted = Array.from(periodSet).sort().reverse();
+
+        let html = `<div class="dropdown-item" onclick="selectCurrentMonth()">` +
+            `<span class="status-icon" style="background:rgba(100,200,255,0.2);color:#4facfe;">📍</span>` +
+            `<div class="dropdown-item-info"><div class="dropdown-item-title">လက်ရှိလစာတွက် ကာလ</div>` +
+            `<div class="dropdown-item-sub">Current Period</div></div></div>`;
+
+        sorted.forEach(key => {
+            const [y, m] = key.split('-').map(Number);
+            const label = monthNames[m] + " - " + monthNames[(m + 1) % 12] + " " + y;
+            const shortLabel = monthNames[m].substring(0, 3) + " - " + monthNames[(m + 1) % 12].substring(0, 3) + " " + y;
+            html += `<div class="dropdown-item" onclick="selectMonthFilter(${y}, ${m})">` +
+                `<span class="status-icon" style="background:rgba(139,92,246,0.2);color:#a78bfa;">📅</span>` +
+                `<div class="dropdown-item-info"><div class="dropdown-item-title">${shortLabel}</div>` +
+                `<div class="dropdown-item-sub">Payroll Period</div></div></div>`;
+        });
+
+        menu.innerHTML = html;
+    }
+
+    // Close month filter on outside click
+    document.addEventListener('click', function(e) {
+        const dd = document.getElementById('monthFilterDropdown');
+        if (dd && !dd.contains(e.target)) closeMonthFilter();
+    });
+
+
+
+    function syncDropdownToSelect() {
+        const val = document.getElementById('recordStatus').value;
+        if (val && statusConfig[val]) {
+            const cfg = statusConfig[val];
+            document.getElementById('dropdownSelected').innerHTML = 
+                '<span class="status-icon" style="background:' + cfg.color + ';color:' + cfg.textColor + ';">' + cfg.icon + '</span>' +
+                '<span class="status-text">' + cfg.label + '</span>';
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.value === val);
+            });
+        }
+    }
+
+    
+    function autoSelectStatus() {
+        const dateVal = document.getElementById('recordDate').value;
+        const dateObj = parseLocalDate(dateVal);
+        if (isNaN(dateObj)) return;
+        const day = dateObj.getDay();
+        const statusSelect = document.getElementById('recordStatus');
+
+        // Company/government holidays: only Friday(5) and Monday(1)
+        // Saturday(6) and Sunday(0) are regular weekends - no holiday option
+
+        if (day === 0 || day === 6) {
+            // Weekend: only weekend option (no holiday on Sat/Sun)
+            statusSelect.innerHTML = '<option value="weekend">စနေ/တနင်္ဂနွေ</option>';
+            statusSelect.value = 'weekend';
+            statusSelect.disabled = true;
+        } else if (day === 5 || day === 1) {
+            // Friday or Monday: show options including holiday (company/government holiday eligible)
+            statusSelect.innerHTML = `
+                <option value="normal">ရိုးရိုးအလုပ်ဆင်းရက်</option>
+                <option value="holiday">ပိတ်ရက်</option>
+                <option value="leave">အလုပ်ပျက်ရက် (Leave)</option>
+            `;
+            statusSelect.value = 'normal';
+            statusSelect.disabled = false;
+        } else {
+            // Tuesday(2), Wednesday(3), Thursday(4): holiday option is NOT available
+            statusSelect.innerHTML = `
+                <option value="normal">ရိုးရိုးအလုပ်ဆင်းရက်</option>
+                <option value="leave">အလုပ်ပျက်ရက် (Leave)</option>
+            `;
+            statusSelect.value = 'normal';
+            statusSelect.disabled = false;
+        }
+        syncDropdownToSelect();
+        checkWeekend();
+    }
+
+    function checkWeekend() {
+        const val = document.getElementById('recordStatus').value;
+        document.getElementById('weekendChoice').style.display = (val === 'weekend') ? 'block' : 'none';
+        document.getElementById('leaveChoice').style.display = (val === 'leave') ? 'block' : 'none';
+        document.getElementById('otSection').style.display = (val === 'holiday' || val === 'leave' || (val === 'weekend' && document.querySelector('input[name="weekendStatus"]:checked').value === 'အားလပ်ရက်')) ? 'none' : 'block';
+    }
+
+    function addRecord() {
+        const date = document.getElementById('recordDate').value;
+        const statusVal = document.getElementById('recordStatus').value;
+        const shiftVal = document.querySelector('input[name="shiftType"]:checked').value;
+        
+        if(!date) { showAlert("ရက်စွဲရွေးပေးပါ"); return; }
+        if(addedDates.has(date)) { showAlert("ဤရက်စွဲအတွက် မှတ်တမ်းရှိပြီးသားဖြစ်ပါသည်။"); return; }
+        
+        let displayHours = 0;
+        let isWorking = false;
+        let leaveTypeVal = null;
+
+        if(statusVal === 'weekend') {
+            if(document.querySelector('input[name="weekendStatus"]:checked').value === 'အလုပ်ဆင်းသည်') {
+                displayHours = 8 + (parseFloat(document.getElementById('otHours').value) || 0);
+                isWorking = true;
+            }
+        } else if (statusVal === 'normal') {
+            displayHours = parseFloat(document.getElementById('otHours').value) || 0;
+            isWorking = true;
+        } else if (statusVal === 'holiday') {
+            displayHours = 8;
+            isWorking = true;
+        } else if (statusVal === 'leave') {
+            leaveTypeVal = document.getElementById('leaveType').value;
+        }
+        
+        records.push({ date: date, hours: displayHours, status: statusVal, isWorking: isWorking, shift: shiftVal, leaveType: leaveTypeVal });
+        addedDates.add(date);
+        localStorage.setItem('records', JSON.stringify(records));
+
+        // Auto-detect cycle switch: always set currentFilterPeriod to the newly added record's period
+        // This ensures the dashboard always updates to reflect the new data
+        const recordDateObj = parseLocalDate(date);
+        const recordPeriod = getPayrollPeriod(recordDateObj);
+        const currentSystemPeriod = getPayrollPeriod();
+
+        // Always update currentFilterPeriod to the record's period for consistent dashboard refresh
+        currentFilterPeriod = recordPeriod;
+
+        if (!isInPayrollPeriod(date, currentSystemPeriod)) {
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const startName = monthNames[recordPeriod.start.getMonth()];
+            const endName = monthNames[recordPeriod.end.getMonth()];
+            const label = (recordPeriod.start.getFullYear() === recordPeriod.end.getFullYear())
+                ? `${startName} - ${endName} ${recordPeriod.start.getFullYear()}`
+                : `${startName} ${recordPeriod.start.getFullYear()} - ${endName} ${recordPeriod.end.getFullYear()}`;
+            const monthFilterText = document.getElementById('monthFilterText');
+            if (monthFilterText) monthFilterText.innerText = label;
+        } else {
+            const monthFilterText = document.getElementById('monthFilterText');
+            if (monthFilterText) monthFilterText.innerText = "လက်ရှိလစာတွက် ကာလ";
+        }
+
+        sortRecords();
+        // Pass the record's period explicitly to ensure dashboard reflects newly added data
+        updateDashboard(currentFilterPeriod);
+        updateWeekDisplay();
+        renderHistory();
+        
+        document.getElementById('recordDate').value = '';
+        document.getElementById('otHours').value = '';
+        document.getElementById('weekendChoice').style.display = 'none';
+        document.getElementById('leaveChoice').style.display = 'none';
+        document.getElementById('otSection').style.display = 'block';
+        const statusSelect = document.getElementById('recordStatus');
+        statusSelect.innerHTML = `
+            <option value="normal">ရိုးရိုးအလုပ်ဆင်းရက်</option>
+            <option value="weekend">စနေ/တနင်္ဂနွေ</option>
+            <option value="holiday">ပိတ်ရက်</option>
+            <option value="leave">အလုပ်ပျက်ရက် (Leave)</option>
+        `;
+        statusSelect.value = 'normal';
+        statusSelect.disabled = false;
+        syncDropdownToSelect();
+        
+        switchTab('tab-history', document.querySelectorAll('.nav-item')[2]);
+        document.getElementById('recordStatus').disabled = false;
+    }
+    
+    function executeDelete() { 
+        if(itemToDelete) {
+            const dateToRemove = itemToDelete.parentElement.dataset.date;
+            records = records.filter(r => r.date !== dateToRemove);
+            addedDates.delete(dateToRemove);
+            localStorage.setItem('records', JSON.stringify(records));
+            updateDashboard();
+            updateWeekDisplay();
+            renderHistory();
+        }
+        closeModal('confirmModal');
+    }
+    
+    function showOTBreakdown() {
+        const period = getPayrollPeriod();
+        let periodRecords = records.filter(r => isInPayrollPeriod(r.date, period));
+        let ot1Hours = 0, ot15Hours = 0, ot2Hours = 0, ot3Hours = 0;
+
+        periodRecords.forEach(r => {
+            if(r.status === 'normal') { 
+                ot15Hours += r.hours;
+            }
+            else if(r.status === 'weekend' && r.isWorking === true) {
+                let weekendBase = Math.min(r.hours, 8);
+                let weekendExtra = Math.max(0, r.hours - 8);
+                ot2Hours += weekendBase;
+                ot3Hours += weekendExtra;
+            }
+        });
+
+        document.getElementById('ot-1x').innerText = ot1Hours.toFixed(1) + ' နာရီ';
+        document.getElementById('ot-15x').innerText = ot15Hours.toFixed(1) + ' နာရီ';
+        document.getElementById('ot-2x').innerText = ot2Hours.toFixed(1) + ' နာရီ';
+        document.getElementById('ot-3x').innerText = ot3Hours.toFixed(1) + ' နာရီ';
+        document.getElementById('ot-total-popup').innerText = (ot1Hours + ot15Hours + ot2Hours + ot3Hours).toFixed(1);
+
+        document.getElementById('otBreakdownModal').classList.add('active');
+    }
+
+    // Initial Load Calls
+    loadRates();
+    syncAttendanceRateToDropdown(); // Auto-set attendance rate based on leave history
+    initCycle();        // Auto-detect new monthly cycle (26th->25th) and reset dashboard view
+    updateWeekDisplay();
+    updateDashboard();
+    renderHistory();
+
+    // ===== CUSTOM DATE FILTER SYSTEM =====
+    let dateFilterState = {
+        filterType: null,  // 'year', 'month', 'week', 'day', 'personalized', 'none'
+        year: null,
+        month: null,
+        week: null,
+        day: null,
+        startDate: null,
+        endDate: null
+    };
+
+    function toggleDateFilterDropdown() {
+        const menu = document.getElementById('dateFilterDropdownMenu');
+        menu.classList.toggle('open');
+    }
+
+    function closeDateFilterDropdown() {
+        const menu = document.getElementById('dateFilterDropdownMenu');
+        if (menu) menu.classList.remove('open');
+    }
+
+    function selectDateFilterType(type) {
+        // Hide all filter panels first
+        hideAllFilterPanels();
+
+        if (type === 'none') {
+            // Reset all filters
+            resetDateFilters();
+            updateFilterButtonText('No filters');
+            closeDateFilterDropdown();
+            // Clear active states
+            document.querySelectorAll('.filter-dropdown-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            return;
+        }
+
+        // Update active state in dropdown
+        document.querySelectorAll('.filter-dropdown-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.filter === type);
+        });
+
+        // Show the selected filter panel
+        dateFilterState.filterType = type;
+        const panelMap = {
+            'year': 'yearFilterPanel',
+            'month': 'monthFilterPanel',
+            'week': 'weekFilterPanel',
+            'day': 'dayFilterPanel',
+            'personalized': 'personalizedFilterPanel'
+        };
+
+        const panelId = panelMap[type];
+        if (panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.style.display = 'block';
+                // Initialize panel content if needed
+                if (type === 'year') populateYearPicker();
+                if (type === 'week') populateWeekList();
+            }
+        }
+
+        // Update button text based on type
+        const typeLabels = {
+            'year': 'Year',
+            'month': 'Month',
+            'week': 'Week',
+            'day': 'Day',
+            'personalized': 'Personalized'
+        };
+        updateFilterButtonText(typeLabels[type] || 'Filter');
+
+        closeDateFilterDropdown();
+    }
+
+    function hideAllFilterPanels() {
+        const panels = ['yearFilterPanel', 'monthFilterPanel', 'weekFilterPanel', 'dayFilterPanel', 'personalizedFilterPanel'];
+        panels.forEach(id => {
+            const panel = document.getElementById(id);
+            if (panel) panel.style.display = 'none';
+        });
+    }
+
+    function resetDateFilters() {
+        // Clear all filter state
+        dateFilterState = {
+            filterType: null,
+            year: null,
+            month: null,
+            week: null,
+            day: null,
+            startDate: null,
+            endDate: null
+        };
+
+        // Reset UI
+        hideAllFilterPanels();
+        document.querySelectorAll('.filter-dropdown-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.getElementById('activeFilterBadge').innerHTML = '';
+        updateFilterButtonText('No filters');
+
+        // Reset inputs
+        document.getElementById('yearPicker').value = '';
+        document.getElementById('monthPicker').value = '';
+        document.getElementById('dayPicker').value = '';
+        document.getElementById('startDatePicker').value = '';
+        document.getElementById('endDatePicker').value = '';
+
+        // Show all records
+        renderHistory();
+    }
+
+    function updateFilterBadge(text) {
+        const badge = document.getElementById('activeFilterBadge');
+        if (text) {
+            badge.innerHTML = `<span class="filter-badge">${text}</span>`;
+        } else {
+            badge.innerHTML = '';
+        }
+    }
+
+    function updateFilterButtonText(text) {
+        const btnText = document.getElementById('filterBtnText');
+        if (btnText) btnText.innerText = text || 'No filters';
+    }
+
+    // --- Year Filter ---
+    function populateYearPicker() {
+        const select = document.getElementById('yearPicker');
+        // Keep the first option
+        select.innerHTML = '<option value="">Year ရွေးပါ</option>';
+
+        // Get unique years from records
+        const years = new Set();
+        records.forEach(r => {
+            const d = parseLocalDate(r.date);
+            if (!isNaN(d)) {
+                years.add(d.getFullYear());
+            }
+        });
+
+        // Also add current year
+        years.add(new Date().getFullYear());
+
+        // Sort descending
+        const sortedYears = Array.from(years).sort((a, b) => b - a);
+        sortedYears.forEach(year => {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            select.appendChild(option);
+        });
+    }
+
+    function applyYearFilter() {
+        const year = document.getElementById('yearPicker').value;
+        if (!year) return;
+
+        dateFilterState.year = parseInt(year);
+        dateFilterState.filterType = 'year';
+        updateFilterBadge(`Year ${year}`);
+        updateFilterButtonText(`Year: ${year}`);
+
+        const filtered = records.filter(r => {
+            const d = parseLocalDate(r.date);
+            return d.getFullYear() === dateFilterState.year;
+        });
+
+        renderHistory(filtered);
+    }
+
+    // --- Month Filter ---
+    function applyMonthFilter() {
+        const month = document.getElementById('monthPicker').value;
+        if (month === '') return;
+
+        dateFilterState.month = parseInt(month);
+        dateFilterState.filterType = 'month';
+
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+                            "July", "August", "September", "October", "November", "December"];
+        updateFilterBadge(monthNames[dateFilterState.month]);
+        updateFilterButtonText(monthNames[dateFilterState.month]);
+
+        const filtered = records.filter(r => {
+            const d = parseLocalDate(r.date);
+            return d.getMonth() === dateFilterState.month;
+        });
+
+        // Sort by date ascending
+        filtered.sort((a, b) => a.date.localeCompare(b.date));
+        renderHistory(filtered);
+    }
+
+    // --- Week Filter ---
+    function populateWeekList() {
+        const container = document.getElementById('weekListContainer');
+        container.innerHTML = '';
+
+        // Get unique weeks from records with their year
+        const weekMap = new Map();
+        records.forEach(r => {
+            const d = parseLocalDate(r.date);
+            if (!isNaN(d)) {
+                const weekNum = getWeekNumber(d);
+                const year = d.getFullYear();
+                const key = `${year}-W${weekNum}`;
+                if (!weekMap.has(key)) {
+                    weekMap.set(key, { year, weekNum, count: 0 });
+                }
+                weekMap.get(key).count++;
+            }
+        });
+
+        // Sort by year desc, then week desc
+        const sortedWeeks = Array.from(weekMap.values()).sort((a, b) => {
+            if (a.year !== b.year) return b.year - a.year;
+            return b.weekNum - a.weekNum;
+        });
+
+        if (sortedWeeks.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:12px;">မှတ်တမ်းမရှိပါ</div>';
+            return;
+        }
+
+        sortedWeeks.forEach(w => {
+            const div = document.createElement('div');
+            div.className = 'week-list-item';
+            div.dataset.week = w.weekNum;
+            div.dataset.year = w.year;
+            div.innerHTML = `
+                <span class="week-name">Week ${w.weekNum} (${w.year})</span>
+                <span class="week-record-count">${w.count} records</span>
+            `;
+            div.onclick = () => selectWeekFilter(w.year, w.weekNum, div);
+            container.appendChild(div);
+        });
+    }
+
+    function selectWeekFilter(year, weekNum, element) {
+        // Update active state
+        document.querySelectorAll('.week-list-item').forEach(el => el.classList.remove('active'));
+        if (element) element.classList.add('active');
+
+        dateFilterState.week = { year, weekNum };
+        dateFilterState.filterType = 'week';
+        updateFilterBadge(`Week ${weekNum}`);
+        updateFilterButtonText(`Week ${weekNum}`);
+
+        const filtered = records.filter(r => {
+            const d = parseLocalDate(r.date);
+            return getWeekNumber(d) === weekNum && d.getFullYear() === year;
+        });
+
+        renderHistory(filtered);
+    }
+
+    // --- Day Filter ---
+    function applyDayFilter() {
+        const day = document.getElementById('dayPicker').value;
+        if (!day) return;
+
+        dateFilterState.day = day;
+        dateFilterState.filterType = 'day';
+        updateFilterBadge(day);
+        updateFilterButtonText(day);
+
+        const filtered = records.filter(r => r.date === day);
+        renderHistory(filtered);
+    }
+
+    // --- Personalized Filter ---
+    function applyPersonalizedFilter() {
+        const startDate = document.getElementById('startDatePicker').value;
+        const endDate = document.getElementById('endDatePicker').value;
+
+        if (!startDate || !endDate) return;
+
+        if (startDate > endDate) {
+            showAlert('Start Date သည် End Date ထက် မကြီးရပါ။');
+            return;
+        }
+
+        dateFilterState.startDate = startDate;
+        dateFilterState.endDate = endDate;
+        dateFilterState.filterType = 'personalized';
+        updateFilterBadge(`${startDate} ~ ${endDate}`);
+        updateFilterButtonText(`${startDate} ~ ${endDate}`);
+
+        const filtered = records.filter(r => {
+            return r.date >= startDate && r.date <= endDate;
+        });
+
+        renderHistory(filtered);
+    }
+
+    // Close filter dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const container = document.querySelector('.date-filter-container');
+        if (container && !container.contains(e.target)) {
+            closeDateFilterDropdown();
+        }
+    });
+
+    // Override renderHistory to show "No records found" message
+    const originalRenderHistory = renderHistory;
+    renderHistory = function(dataList) {
+        // If no dataList provided, check if we have an active filter
+        if (dataList === undefined) {
+            // Check if any filter is active
+            const activeFiltered = getFilteredRecords();
+            if (activeFiltered !== null) {
+                dataList = activeFiltered;
+            } else {
+                dataList = records;
+            }
+        }
+
+        // Sort based on active filter type - month filter uses ascending order
+        if (dateFilterState.filterType === 'month') {
+            dataList.sort((a, b) => a.date.localeCompare(b.date));
+        } else {
+            dataList.sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        const list = document.getElementById('historyList');
+        list.innerHTML = '';
+
+        if (dataList.length === 0) {
+            list.innerHTML = `
+                <div class="no-records-msg">
+                    <div class="no-records-icon">&#128269;</div>
+                    <div class="no-records-text">No records found</div>
+                </div>
+            `;
+            return;
+        }
+
+        dataList.forEach((r, index) => {
+            let historyDesc = "";
+            let shiftBadge = (r.shift === 'night') ? `<span style='color:#38bdf8; font-weight:600;'>[&#127769; Night]</span>` : `<span style='color:#facc15; font-weight:600;'>[&#9728;&#65039; Day]</span>`;
+
+            if (r.status === 'leave') {
+                let lType = r.leaveType || 'AL';
+                historyDesc = `<span style='font-size:10px; color:#9ca3af;'>အလုပ်ပျက်ရက် (${lType})</span>`;
+            }
+            else if (r.status === 'holiday') historyDesc = `<span style='font-size:10px; color:#9ca3af;'>ပိတ်ရက်</span>`;
+            else if (r.status === 'weekend') {
+                let sub = r.isWorking === true ? `<span style='font-size:10px; color:#9ca3af;'>(အလုပ်ဆင်းသည်)</span>` : `<span style='font-size:10px; color:#9ca3af;'>(အားလပ်ရက်)</span>`;
+                historyDesc = `${shiftBadge} စနေ/တနင်္ဂနွေ ${sub} ${r.isWorking === true ? '(' + r.hours + ' hrs)' : ''}`;
+            } else historyDesc = `${shiftBadge} ရိုးရိုးအလုပ်ဆင်းရက် (${r.hours} hrs)`;
+
+            const div = document.createElement('div');
+            div.className = 'record-item';
+            div.dataset.date = r.date;
+
+            const dow = getDayOfWeek(r.date);
+            if (dow === 6) div.classList.add('saturday');
+            else if (dow === 0) div.classList.add('sunday');
+
+            div.onclick = () => openRecordDetail(r.date);
+            div.innerHTML = `
+                <div class="record-info"><div>${formatDateShort(r.date)}</div><div style="font-size:12px">${historyDesc}</div></div>
+                <button class="btn-delete" onclick="event.stopPropagation(); itemToDelete=this; document.getElementById('confirmModal').classList.add('active')">ဖျက်</button>`;
+            list.appendChild(div);
+        });
+    };
+
+    function getFilteredRecords() {
+        // If there's an active date filter, return filtered records
+        if (!dateFilterState.filterType || dateFilterState.filterType === 'none') return null;
+
+        switch (dateFilterState.filterType) {
+            case 'year':
+                if (dateFilterState.year !== null) {
+                    return records.filter(r => {
+                        const d = parseLocalDate(r.date);
+                        return d.getFullYear() === dateFilterState.year;
+                    });
+                }
+                break;
+            case 'month':
+                if (dateFilterState.month !== null) {
+                    return records.filter(r => {
+                        const d = parseLocalDate(r.date);
+                        return d.getMonth() === dateFilterState.month;
+                    });
+                }
+                break;
+            case 'week':
+                if (dateFilterState.week !== null) {
+                    return records.filter(r => {
+                        const d = parseLocalDate(r.date);
+                        return getWeekNumber(d) === dateFilterState.week.weekNum &&
+                               d.getFullYear() === dateFilterState.week.year;
+                    });
+                }
+                break;
+            case 'day':
+                if (dateFilterState.day !== null) {
+                    return records.filter(r => r.date === dateFilterState.day);
+                }
+                break;
+            case 'personalized':
+                if (dateFilterState.startDate !== null && dateFilterState.endDate !== null) {
+                    return records.filter(r => {
+                        return r.date >= dateFilterState.startDate && r.date <= dateFilterState.endDate;
+                    });
+                }
+                break;
+        }
+        return null;
+    }
+
+</script>
+
+
+<div id="whatsNewModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px; padding: 28px; text-align: left;">
+        <button onclick="closeModal('whatsNewModal')" style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); border: none; color: var(--text-main); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;">✕</button>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
+            <div style="font-weight: 700; font-size: 18px; color: #a78bfa;">What's New - v0.0.0.64</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Jun 15, 2026</div>
+        </div>
+        <div style="max-height: 320px; overflow-y: auto; padding-right: 4px;">
+            <!-- v0.0.0.64: 3-Week Rolling Window -->
+            <div style="background: linear-gradient(180deg, rgba(16,185,129,0.12) 0%, rgba(16,185,129,0.04) 100%); border: 1.2px solid rgba(16,185,129,0.25); border-radius: 14px; padding: 14px; margin-bottom: 12px;">
+                <div style="font-weight: 600; font-size: 14px; color: #10b981; margin-bottom: 6px;">🔄 Fixed - 3-Week Rolling Window (Week-Based)</div>
+                <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                    <b>အဓိက ပြင်ဆင်ချက်:</b> လမှ basal အရ သုံးရာမှ Week အခြေခံ 3-Week Rolling Window အဖြစ် ပြောင်းလဲလိုက်ပါပြီ။<br><br>
+                    📌 အလုပ်လုပ်ပုံတာ:<br>
+                    &nbsp;&nbsp;• အမြဲတမ်း Week 3 ခု တိတိညည် ပြသမည်<br>
+                    &nbsp;&nbsp;• အသစ် Week ရောက်လာသည့်အခါ အဟောင်း သည် လွှင့်၍ အသစ် ထည့်မည်<br>
+                    &nbsp;&nbsp;• လ (Month) ကို လုံးဝ မတွက်တော့ပါ<br><br>
+                    📌 ဥပမာ အစီအစဉ်:<br>
+                    &nbsp;&nbsp;State 1: [Week 23, 24, 25]<br>
+                    &nbsp;&nbsp;State 2 (Week 26 ရောက်လျှင်): [Week 24, 25, 26]<br>
+                    &nbsp;&nbsp;State 3 (Week 27 ရောက်လျှင်): [Week 25, 26, 27]<br><br>
+                    ✅ Month-based logic လုံးဝ ဖြုတ်ပြီး Week-based အဖြစ် ပြောင်းလဲခြင်း<br>
+                    ✅ max(currentWeek, maxRecordWeek) ဖြင့် rolling window anchor လုပ်ခြင်း<br>
+                    ✅ Records နှင့် Calendar နှစ်ရပ်လုံးကို စစ်ပြီး အသက် Week ကို အလိုအလျောက် detect လုပ်ခြင်း
+                </div>
+            </div>
+            <!-- v0.0.0.63: TPV Calendar Week Numbers -->
+            <div style="background: linear-gradient(180deg, rgba(245,158,11,0.12) 0%, rgba(245,158,11,0.04) 100%); border: 1.2px solid rgba(245,158,11,0.25); border-radius: 14px; padding: 14px; margin-bottom: 12px;">
+                <div style="font-weight: 600; font-size: 14px; color: #f59e0b; margin-bottom: 6px;">🔄 Updated - TPV Group Calendar Week Numbers</div>
+                <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                    Rolling Sequence System ကို ဖြုတ်ပြီး <b>TPV Group Thailand 2026 Calendar</b> အတိုင်း Week Numbering အစီအစဉ် အသစ် ထည့်သွင်းလိုက်ပါပြီ။<br><br>
+                    📌 TPV Calendar Week Numbers:<br>
+                    &nbsp;&nbsp;Jan 1-4 = Week 1 (4 days)<br>
+                    &nbsp;&nbsp;Jan 5-11 = Week 2<br>
+                    &nbsp;&nbsp;...<br>
+                    &nbsp;&nbsp;Jun 1-7 = Week 23<br>
+                    &nbsp;&nbsp;Jun 8-14 = Week 24<br>
+                    &nbsp;&nbsp;<b>Jun 15-21 = Week 25 ← ဥပမာ</b><br><br>
+                    ✅ TPV Group Calendar အတိုင်း January 1-based calculation<br>
+                    ✅ Rolling Sequence (WK 22,23,24) ဖြုတ်<br>
+                    ✅ ISO Week Number system မသုံးတော့<br>
+                    ✅ Calendar ပုံထဲက အတိုင်း တိုက်ရိုက်ကိုက်ညီမှု
+                </div>
+            </div>
+            <!-- v0.0.0.62: HTML Structure Bug Fix -->
+            <div style="background: linear-gradient(180deg, rgba(100,200,255,0.12) 0%, rgba(100,200,255,0.04) 100%); border: 1.2px solid rgba(100,200,255,0.25); border-radius: 14px; padding: 14px; margin-bottom: 12px;">
+                <div style="font-weight: 600; font-size: 14px; color: #4facfe; margin-bottom: 6px;">🔧 Fixed - HTML Structure Bug</div>
+                <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                    HTML file အောက် ဆုံး တွင် no matching opening tag ရှိသည့် extra closing &lt;/div&gt; တစ်ခု ရှိနေခြင်းကို ဖယ်ရှားလိုက်ပါပြီ။ Browser များ အတွက် ပိုမို ကောင်းမွန်သော rendering ရရှိစေရန် ပြင်ဆင်ထားပါသည်။ UI Design နှင့် Navigation များကို မူလအတိုင်းအပြောင်းအလဲမရှိပါ။
+                </div>
+            </div>
+            <!-- Previous Versions -->
+            <div style="background: linear-gradient(180deg, rgba(56,189,248,0.12) 0%, rgba(56,189,248,0.04) 100%); border: 1.2px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 14px;">
+                <div style="font-weight: 600; font-size: 14px; color: #38bdf8; margin-bottom: 6px;">📝 အရင် Version မှ ပြင်ဆင်ချက်များ</div>
+                <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                    v0.0.0.61 — UPCOMING WEEKS Rolling Sequence logic ထည့်သွင်းခြင်း။ baseStart: 22, baseYear: 2026, baseMonth: 5 (June) ဖြင့် လတိုင်းအလိုက် +1 တိုးစေရန် ပြင်ဆင်ခြင်း။ getRollingSequence() ဖြင့် monthsElapsed တွက်ချက်ပြီး [start, start+1, start+2] return လုပ်ခြင်း။<br><br>
+                    v0.0.0.60 — UPCOMING WEEKS ကို getWeekNumber() ဖြင့် dynamic calculation အဖြစ် ပြောင်းလဲခြင်း၊ hardcoded week numbers ကို ဖယ်ရှားခြင်း။<br><br>
+                    v0.0.0.59 — Dashboard not updating when data is added အမှား ပြင်ဆင်ခြင်း၊ addRecord() တွင် currentFilterPeriod variable ကို အလိုအလျောက် သတ်မှတ်ပေးခြင်း၊ updateDashboard() ကို parameter အနေဖြင့် ခေါ်ယူခြင်း။<br><br>
+                    v0.0.0.58 — ပိတ်ရက် (Holiday) များကို စနေ(6)/တနင်္ဂနွေ(0) ရက်များတွင် ကျရောက်ပါက ပိတ်ရက် အဖြစ် မသတ်မှတ်တော့ပါ။ Company/အစိုးရ ပိတ်ရက် အဖြစ် သောကြာ(5) နှင့် တနင်္လာ(1) ရက်များသာ သတ်မှတ်ပေးထားပါသည်။<br><br>
+                    v0.0.0.57 — ပိတ်ရက် Label ထားရှိမှု အမှား ပြင်ဆင်ခြင်း၊ PL Leave အတွက် နေ့စားခ တွက်ချက်မှု အမှား ပြင်ဆင်ခြင်း။<br><br>
+                    v0.0.0.56 — UPCOMING WEEKS OT Filter အမှား ပြင်ဆင်ခြင်း၊ ပိတ်ရင်/အားလပ်ရက်များ ဖယ်ရှားခြင်း။<br><br>
+                    v0.0.0.55 — စနေ/တနင်္ဂနွေ OT Filter အမှား ပြင်ဆင်ခြင်း၊ What's New အကြောင်းအရာများ ထည့်သွင်းခြင်း။
+                </div>
+            </div>
+        </div>
+        <button onclick="closeModal('whatsNewModal')" style="width:100%; padding:12px; border-radius:12px; border:none; cursor:pointer; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color:#fff; font-weight: 600; margin-top: 16px; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);">ကောင်းပြီ</button>
+    </div>
+</div></body>
+</html>
